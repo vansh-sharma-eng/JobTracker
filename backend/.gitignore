@@ -1,0 +1,17 @@
+target/
+*.class
+*.jar
+!.mvn/wrapper/maven-wrapper.jar
+.env
+uploads/
+.idea/
+*.iml
+.vscode/
+.DS_Store
+HELP.md
+.env.*
+*.log
+test-uploads/
+application-local.yml
+node_modules/
+dist/

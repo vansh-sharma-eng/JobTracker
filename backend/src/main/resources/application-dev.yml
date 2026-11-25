@@ -1,0 +1,10 @@
+# Local development only. Never use this profile in production.
+app:
+  jwt:
+    secret: dev-only-secret-do-not-use-in-production-0123456789abcdef
+  cors:
+    # unpacked extensions get a new ID per machine, so allow any of them in dev only
+    extension-origins: chrome-extension://*
+logging:
+  level:
+    com.jobtracker: DEBUG

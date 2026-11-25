@@ -1,0 +1,5 @@
+target
+uploads
+test-uploads
+.env
+.git
