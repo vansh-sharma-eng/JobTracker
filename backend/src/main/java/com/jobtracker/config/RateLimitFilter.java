@@ -14,15 +14,6 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
 import java.util.concurrent.atomic.AtomicInteger;
 
-/**
- * Simple in-memory fixed-window rate limiter for sensitive auth endpoints
- * (register/login/refresh/logout) and the paid AI endpoints. Limits each client IP to a fixed number
- * of requests per rolling window.
- *
- * Intentionally dependency-free. For a multi-instance deployment, replace
- * the in-memory map with a shared store (e.g. Redis) so limits are enforced
- * consistently across instances.
- */
 @Component
 public class RateLimitFilter extends OncePerRequestFilter {
 
@@ -32,14 +23,14 @@ public class RateLimitFilter extends OncePerRequestFilter {
     @org.springframework.beans.factory.annotation.Value("${app.rate-limit.max-requests:30}")
     private int maxRequests = 30;
 
-    /** AI calls cost real money (LLM tokens), so they get a much tighter per-IP limit. */
+    // tighter limit for AI calls
     @org.springframework.beans.factory.annotation.Value("${app.rate-limit.ai-max-requests:10}")
     private int aiMaxRequests = 10;
 
     @org.springframework.beans.factory.annotation.Value("${app.rate-limit.trust-proxy:false}")
     private boolean trustProxy = false;
 
-    private static final long WINDOW_MILLIS = 60_000L; // 1 minute
+    private static final long WINDOW_MILLIS = 60_000L; // 1 minute window
 
     private final ConcurrentMap<String, Window> windows = new ConcurrentHashMap<>();
 
@@ -51,6 +42,7 @@ public class RateLimitFilter extends OncePerRequestFilter {
         String uri = request.getRequestURI();
         String bucket = null;
         int limit = 0;
+
         if (uri.startsWith("/api/v1/auth/")) {
             bucket = "auth:" + uri;
             limit = maxRequests;
@@ -76,29 +68,30 @@ public class RateLimitFilter extends OncePerRequestFilter {
         filterChain.doFilter(request, response);
     }
 
-    /** Drops idle windows so the map cannot grow without bound (one entry per client IP). */
+    // Clean up old window entries so the hash map doesn't grow indefinitely
     private void evictExpired() {
         if (windows.size() < 1_000) return;
         long now = Instant.now().toEpochMilli();
         windows.entrySet().removeIf(e -> now - e.getValue().windowStart > WINDOW_MILLIS);
     }
 
+    // Helper to get client IP address (handles reverse proxies if enabled)
     private String clientIp(HttpServletRequest request) {
         String forwarded = request.getHeader("X-Forwarded-For");
-        // X-Forwarded-For is client-controlled; only honour it behind a trusted reverse proxy.
         if (trustProxy && forwarded != null && !forwarded.isBlank()) {
             return forwarded.split(",")[0].trim();
         }
         return request.getRemoteAddr();
     }
 
-    /** Fixed-window counter that resets itself once the window elapses. */
+    // Simple window counter helper
     private static final class Window {
         private volatile long windowStart = Instant.now().toEpochMilli();
         private final AtomicInteger count = new AtomicInteger(0);
 
         synchronized boolean tryConsume(int limit) {
             long now = Instant.now().toEpochMilli();
+            // Reset counter if one minute has passed
             if (now - windowStart > WINDOW_MILLIS) {
                 windowStart = now;
                 count.set(0);

@@ -1,4 +1,4 @@
-/** Returns the URL only if it is http(s); blocks javascript:, data: and other schemes from being rendered as links. */
+// only allow http/https urls
 export const safeHttpUrl = (value) => {
   if (!value || typeof value !== "string") return undefined;
   try {

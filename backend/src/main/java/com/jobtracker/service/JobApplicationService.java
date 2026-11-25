@@ -49,6 +49,7 @@ public class JobApplicationService {
         job.setTags(resolveTags(userId, userRef, request.getTags()));
         job = jobRepository.save(job);
 
+        // initial status record
         StatusHistory initialHistory = StatusHistory.builder()
                 .jobApplication(job)
                 .oldStatus(null)
@@ -127,11 +128,11 @@ public class JobApplicationService {
     public DashboardStatsResponse dashboardStats(Long userId) {
         long allJobs = jobRepository.countByUserId(userId);
         long saved = jobRepository.countByUserIdAndStatus(userId, JobApplication.JobStatus.SAVED);
-        long total = allJobs - saved; // "applied" excludes jobs that are only saved
+        long total = allJobs - saved;
         long interview = jobRepository.countByUserIdAndStatus(userId, JobApplication.JobStatus.INTERVIEW);
         long offer = jobRepository.countByUserIdAndStatus(userId, JobApplication.JobStatus.OFFER);
         long rejected = jobRepository.countByUserIdAndStatus(userId, JobApplication.JobStatus.REJECTED);
-        double successRate = total == 0 ? 0.0 : Math.round((offer * 1000.0) / total) / 10.0; // offers / applied
+        double successRate = total == 0 ? 0.0 : Math.round((offer * 1000.0) / total) / 10.0;
 
         var breakdown = jobRepository.countGroupedByStatus(userId).stream()
                 .collect(Collectors.toMap(r -> r.getStatus().name(), JobApplicationRepository.StatusCount::getCount));
@@ -146,24 +147,27 @@ public class JobApplicationService {
                 .build();
     }
 
+    // follow-ups within the next 7 days
     @Transactional(readOnly = true)
     public List<JobApplicationResponse> upcomingFollowUps(Long userId) {
         LocalDate horizon = LocalDate.now().plusDays(7);
         return jobRepository.findByUserIdAndFollowUpDateLessThanEqualAndStatusNot(
                         userId, horizon, JobApplication.JobStatus.REJECTED)
                 .stream()
-                .filter(j -> j.getStatus() != JobApplication.JobStatus.OFFER) // same rule as /reminders
+                .filter(j -> j.getStatus() != JobApplication.JobStatus.OFFER)
                 .map(this::toResponse)
                 .collect(Collectors.toList());
     }
 
-    // ---------- helpers ----------
+    // ---------- Helper Methods ----------
 
+    // Verify application exists and belongs to the user
     private JobApplication findOwned(Long userId, Long jobId) {
         return jobRepository.findByIdAndUserId(jobId, userId)
                 .orElseThrow(() -> new ResourceNotFoundException("Job application not found"));
     }
 
+    // Record status transition in audit history table
     private void recordStatusChange(JobApplication job, JobApplication.JobStatus newStatus) {
         if (job.getStatus() == newStatus) return;
         StatusHistory history = StatusHistory.builder()
@@ -175,6 +179,7 @@ public class JobApplicationService {
         job.setStatus(newStatus);
     }
 
+    // Find existing tags by name or insert new ones for this user
     private Set<Tag> resolveTags(Long userId, User userRef, List<String> tagNames) {
         Set<Tag> tags = new HashSet<>();
         if (tagNames == null) return tags;
@@ -188,6 +193,7 @@ public class JobApplicationService {
         return tags;
     }
 
+    // Map entity to response DTO for JSON serialization
     JobApplicationResponse toResponse(JobApplication job) {
         return JobApplicationResponse.builder()
                 .id(job.getId())
@@ -226,5 +232,6 @@ public class JobApplicationService {
                         .collect(Collectors.toList()))
                 .build();
     }
+}
 
 }

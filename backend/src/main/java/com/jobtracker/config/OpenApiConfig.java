@@ -17,7 +17,7 @@ public class OpenApiConfig {
         return new OpenAPI()
                 .info(new Info()
                         .title("JobTracker API")
-                        .description("Backend API for tracking job applications")
+                        .description("Backend API documentation for JobTracker application")
                         .version("v1.0.0"))
                 .addSecurityItem(new SecurityRequirement().addList(schemeName))
                 .components(new Components().addSecuritySchemes(schemeName,

@@ -13,7 +13,7 @@ import java.util.List;
 @AllArgsConstructor
 public class InterviewQuestionsResponse {
 
-    /** "AI" when produced by the LLM, "RULE_BASED" when the built-in fallback ran. */
+    // source indicator: "AI" (from LLM) or "RULE_BASED" (from fallback template)
     private String generatedBy;
 
     private String companyName;

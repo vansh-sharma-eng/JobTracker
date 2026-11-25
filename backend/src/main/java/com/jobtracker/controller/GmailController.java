@@ -32,7 +32,6 @@ public class GmailController {
         return ResponseEntity.ok(gmailService.createAuthUrl(CurrentUser.id()));
     }
 
-    /** Google redirects the browser here (no JWT available), so this path is public; it is protected by the OAuth state value. */
     @GetMapping("/callback")
     @Operation(summary = "OAuth redirect target")
     public ResponseEntity<Void> callback(@RequestParam(required = false) String code,

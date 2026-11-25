@@ -1,13 +1,13 @@
 import axios from "axios";
 
-// Same-origin by default: nginx (prod) and the Vite proxy (dev) both forward /api to the backend.
+// Default API base path
 const BASE_URL = import.meta.env.VITE_API_BASE_URL || "/api/v1";
 
 const client = axios.create({
   baseURL: BASE_URL,
 });
 
-// Attach the access token to every request
+// Attach the JWT access token to every outgoing request header
 client.interceptors.request.use((config) => {
   const token = localStorage.getItem("accessToken");
   if (token) {

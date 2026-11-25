@@ -70,6 +70,7 @@ public class JobApplicationController {
         return ResponseEntity.ok(jobApplicationService.update(CurrentUser.id(), id, request));
     }
 
+    // quick status update for kanban drag and drop
     @PatchMapping("/{id}/status")
     public ResponseEntity<JobApplicationResponse> updateStatus(@PathVariable Long id,
                                                                 @Valid @RequestBody StatusUpdateRequest request) {

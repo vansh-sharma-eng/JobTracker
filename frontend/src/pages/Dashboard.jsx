@@ -23,6 +23,7 @@ const Dashboard = () => {
   const [page, setPage] = useState(0);
   const [totalPages, setTotalPages] = useState(1);
 
+  // Fetch jobs from backend API based on active search, status filter, and page
   const loadJobs = useCallback(async () => {
     setLoading(true);
     try {
@@ -40,12 +41,13 @@ const Dashboard = () => {
     }
   }, [debouncedSearch, activeStatus, page]);
 
+  // Load summary metrics for stats cards
   const loadStats = useCallback(async () => {
     try {
       const data = await fetchStats();
       setStats(data);
     } catch {
-      // non-critical
+      // non-critical, fail silently
     }
   }, []);
 

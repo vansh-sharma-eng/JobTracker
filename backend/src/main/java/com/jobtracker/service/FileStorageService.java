@@ -20,8 +20,8 @@ public class FileStorageService {
     @Value("${app.uploads.dir}")
     private String uploadDir;
 
-    private static final java.util.Set<String> ALLOWED_EXTENSIONS =
-            java.util.Set.of(".pdf", ".doc", ".docx", ".txt", ".rtf", ".odt", ".png", ".jpg", ".jpeg");
+    private static final java.util.Set<String> ALLOWED_EXTENSIONS = java.util.Set.of(".pdf", ".doc", ".docx", ".txt",
+            ".rtf", ".odt", ".png", ".jpg", ".jpeg");
 
     private Path root;
 
@@ -35,12 +35,9 @@ public class FileStorageService {
         }
     }
 
-    /**
-     * Stores the file under a per-job subfolder and returns the relative path
-     * (relative to the uploads root) to persist in the database.
-     */
     public String store(Long jobId, MultipartFile file) {
-        String originalName = StringUtils.cleanPath(file.getOriginalFilename() == null ? "file" : file.getOriginalFilename());
+        String originalName = StringUtils
+                .cleanPath(file.getOriginalFilename() == null ? "file" : file.getOriginalFilename());
 
         if (originalName.contains("..")) {
             throw new FileStorageException("Filename contains invalid path sequence: " + originalName);
@@ -55,7 +52,8 @@ public class FileStorageService {
             extension = originalName.substring(dot).toLowerCase();
         }
         if (!ALLOWED_EXTENSIONS.contains(extension)) {
-            throw new FileStorageException("File type not allowed. Allowed: pdf, doc, docx, txt, rtf, odt, png, jpg, jpeg");
+            throw new FileStorageException(
+                    "File type not allowed. Allowed: pdf, doc, docx, txt, rtf, odt, png, jpg, jpeg");
         }
         String storedName = UUID.randomUUID() + extension;
         String relativePath = jobId + "/" + storedName;

@@ -14,10 +14,6 @@ import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 
-/**
- * Verifies a Google ID token using Google's tokeninfo endpoint (signature, expiry and issuer
- * are checked by Google) and then checks the audience against our own client ID.
- */
 @Component
 public class GoogleTokenVerifier {
 

@@ -16,12 +16,11 @@ export const downloadTextFile = (content, filename) => {
   toast.success(`Downloaded ${filename}`);
 };
 
-/** Tells the user whether the result came from the real LLM or the built-in fallback. */
 export const notifyAiSource = (res, successMsg) => {
   if (res?.generatedBy === "RULE_BASED") {
     toast(
-      "Built-in rule-based fallback was used (no AI key configured or the AI call failed). Set AI_API_KEY on the server for real AI results.",
-      { icon: "⚠️", duration: 7000 }
+      "Notice: Used rule-based template mode. (Set AI_API_KEY in backend .env for live AI generation).",
+      { icon: "ℹ️", duration: 6000 }
     );
   } else {
     toast.success(successMsg);

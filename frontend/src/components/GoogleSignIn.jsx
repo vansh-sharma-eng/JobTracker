@@ -18,9 +18,6 @@ function loadGsi() {
   });
 }
 
-/**
- * Google sign-in component with custom styled button and real GIS popup support.
- */
 export default function GoogleSignIn({ onToken, onError, text = "signin_with" }) {
   const ref = useRef(null);
 

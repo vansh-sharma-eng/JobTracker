@@ -9,6 +9,7 @@ import { GOOGLE_ENABLED } from "../components/googleConfig";
 const Register = () => {
   const { register, googleLogin, loading } = useAuth();
   const navigate = useNavigate();
+
   const [form, setForm] = useState({ name: "", email: "", password: "" });
   const [error, setError] = useState("");
 

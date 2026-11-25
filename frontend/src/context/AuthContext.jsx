@@ -8,7 +8,6 @@ export const AuthProvider = ({ children }) => {
       const stored = localStorage.getItem("user");
       return stored ? JSON.parse(stored) : null;
     } catch {
-      // corrupted value, treat as logged out
       localStorage.removeItem("user");
       return null;
     }
@@ -63,14 +62,17 @@ export const AuthProvider = ({ children }) => {
   };
 
   const logout = async () => {
+    const refreshToken = localStorage.getItem("refreshToken");
     try {
-      await logoutUser(localStorage.getItem("refreshToken"));
+      await logoutUser(refreshToken);
     } catch {
-      // ignore network errors on logout, still clear local session
+      // ignore network errors on logout
+    } finally {
+      localStorage.removeItem("accessToken");
+      localStorage.removeItem("refreshToken");
+      localStorage.removeItem("user");
+      setUser(null);
     }
-    localStorage.removeItem("accessToken");
-    localStorage.removeItem("refreshToken");
-    setUser(null);
   };
 
   return (

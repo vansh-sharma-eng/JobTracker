@@ -39,12 +39,12 @@ public class AuthService {
     private final JwtService jwtService;
     private final GoogleTokenVerifier googleTokenVerifier;
 
-    /** Seconds during which a just-rotated refresh token is rejected without killing every session. */
     private static final long REUSE_GRACE_SECONDS = 30;
 
     @Transactional
     public AuthResponse register(RegisterRequest request) {
         String email = request.getEmail().toLowerCase().trim();
+
         if (userRepository.existsByEmail(email)) {
             throw new DuplicateResourceException("An account with this email already exists");
         }
@@ -57,17 +57,16 @@ public class AuthService {
                 .build();
 
         user = userRepository.save(user);
-
         return issueTokens(user);
     }
 
     @Transactional
     public AuthResponse login(LoginRequest request) {
         String email = request.getEmail().toLowerCase().trim();
+
         authenticationManager.authenticate(
                 new UsernamePasswordAuthenticationToken(email, request.getPassword()));
 
-        // UserPrincipal doesn't carry name/role, so load the full user for the response
         User user = userRepository.findByEmail(email)
                 .orElseThrow(() -> new ResourceNotFoundException("User not found"));
 
@@ -78,6 +77,8 @@ public class AuthService {
     public AuthResponse googleLogin(com.jobtracker.dto.request.GoogleLoginRequest request) {
         GoogleTokenVerifier.GoogleIdentity identity = googleTokenVerifier.verify(request.getIdToken());
         String normalizedEmail = identity.email().toLowerCase().trim();
+
+        // auto-create user on first google login
         User user = userRepository.findByEmail(normalizedEmail)
                 .orElseGet(() -> userRepository.save(User.builder()
                         .name(identity.name().trim())
@@ -85,17 +86,21 @@ public class AuthService {
                         .passwordHash(passwordEncoder.encode(java.util.UUID.randomUUID().toString()))
                         .role(User.Role.USER)
                         .build()));
+
         return issueTokens(user);
     }
 
-    // noRollbackFor: when a revoked token is replayed we revoke every session, and that must stick
+        return issueTokens(user);
+    }
+
+    // Rotate refresh token and issue a fresh access token
     @Transactional(noRollbackFor = BadCredentialsException.class)
     public AuthResponse refresh(String refreshToken) {
+        // Look up token hash in DB
         RefreshToken stored = refreshTokenRepository.findByTokenHash(hash(refreshToken))
                 .orElseThrow(() -> new BadCredentialsException("Invalid refresh token"));
 
-        // A rotated (revoked) token showing up again may mean it was copied. But a second browser tab or
-        // the extension legitimately races with the first, so inside a short grace window we only reject.
+        // Check if token was already revoked
         if (stored.isRevoked()) {
             LocalDateTime revokedAt = stored.getRevokedAt();
             boolean withinGrace = revokedAt != null
@@ -106,11 +111,12 @@ public class AuthService {
             throw new BadCredentialsException("Invalid refresh token");
         }
 
+        // Check token expiration date
         if (stored.getExpiresAt().isBefore(LocalDateTime.now())) {
             throw new BadCredentialsException("Refresh token expired");
         }
 
-        // If a parallel request already rotated this token, the update touches 0 rows
+        // Atomically revoke current token to prevent reuse
         if (refreshTokenRepository.revokeIfActive(stored.getId(), LocalDateTime.now()) == 0) {
             throw new BadCredentialsException("Invalid refresh token");
         }
@@ -118,24 +124,26 @@ public class AuthService {
         return issueTokens(stored.getUser());
     }
 
-    /** Expired refresh tokens are useless, so drop them once a day. */
+    // Daily background cron job to clean up expired tokens from database
     @Scheduled(cron = "0 30 3 * * ?")
     @Transactional
     public void deleteExpiredRefreshTokens() {
         refreshTokenRepository.deleteByExpiresAtBefore(LocalDateTime.now());
     }
 
-    /** Ends only the session that owns this refresh token (idempotent; unknown tokens are ignored). */
+    // Log out specific device session by deleting its refresh token
     @Transactional
     public void logoutSession(String refreshToken) {
         refreshTokenRepository.findByTokenHash(hash(refreshToken)).ifPresent(refreshTokenRepository::delete);
     }
 
+    // Log out from all devices by deleting all user's refresh tokens
     @Transactional
     public void logout(Long userId) {
         refreshTokenRepository.deleteByUserId(userId);
     }
 
+    // Helper: generate access token + refresh token and persist refresh token in DB
     private AuthResponse issueTokens(User user) {
         UserPrincipal principal = new UserPrincipal(user);
         String accessToken = jwtService.generateAccessToken(principal, user.getId());
@@ -162,6 +170,7 @@ public class AuthService {
                 .build();
     }
 
+    // Helper: compute SHA-256 hash of a string
     private String hash(String value) {
         try {
             byte[] digest = MessageDigest.getInstance("SHA-256").digest(value.getBytes(StandardCharsets.UTF_8));
@@ -170,4 +179,5 @@ public class AuthService {
             throw new IllegalStateException(e);
         }
     }
+}
 }

@@ -11,7 +11,6 @@ import java.security.MessageDigest;
 import java.security.SecureRandom;
 import java.util.Base64;
 
-/** AES-256-GCM encryption for secrets stored in the database (OAuth refresh tokens). */
 @Component
 public class SecretBox {
 

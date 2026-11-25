@@ -1,8 +1,3 @@
-/**
- * CornerMesh component
- * Recreates the subtle dark geometric curved petal/mesh pattern from the design reference,
- * tinted with the website's dark obsidian and electric indigo palette.
- */
 export default function CornerMesh({ position = "top-left" }) {
   const isTopLeft = position === "top-left";
   const idPrefix = isTopLeft ? "tl" : "br";
@@ -10,9 +5,8 @@ export default function CornerMesh({ position = "top-left" }) {
   return (
     <div
       aria-hidden="true"
-      className={`absolute ${
-        isTopLeft ? "-top-16 -left-16" : "-bottom-16 -right-16 rotate-180"
-      } w-[360px] sm:w-[540px] h-[360px] sm:h-[540px] pointer-events-none select-none overflow-hidden opacity-50 z-0 transition-opacity duration-500`}
+      className={`absolute ${isTopLeft ? "-top-16 -left-16" : "-bottom-16 -right-16 rotate-180"
+        } w-[360px] sm:w-[540px] h-[360px] sm:h-[540px] pointer-events-none select-none overflow-hidden opacity-50 z-0 transition-opacity duration-500`}
     >
       <svg
         viewBox="0 0 520 520"

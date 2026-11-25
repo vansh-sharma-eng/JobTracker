@@ -4,6 +4,7 @@ import { AuthProvider } from "./context/AuthContext";
 import ProtectedRoute from "./components/ProtectedRoute";
 import Layout from "./components/Layout";
 
+// Lazy-loaded page components for better performance
 const Login = lazy(() => import("./pages/Login"));
 const Register = lazy(() => import("./pages/Register"));
 const Dashboard = lazy(() => import("./pages/Dashboard"));
@@ -12,6 +13,7 @@ const Analytics = lazy(() => import("./pages/Analytics"));
 const AiSuite = lazy(() => import("./pages/AiSuite"));
 const Tags = lazy(() => import("./pages/Tags"));
 
+// Fallback spinner while loading pages
 const PageLoader = () => (
   <div className="min-h-[50vh] flex items-center justify-center">
     <div className="w-8 h-8 border-2 border-[var(--accent)] border-t-transparent rounded-full animate-spin" />
@@ -23,9 +25,11 @@ const App = () => {
     <AuthProvider>
       <Suspense fallback={<PageLoader />}>
         <Routes>
+          {/* Public authentication routes */}
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />
 
+          {/* Protected app routes requiring user login */}
           <Route
             element={
               <ProtectedRoute>
@@ -40,6 +44,7 @@ const App = () => {
             <Route path="/tags" element={<Tags />} />
           </Route>
 
+          {/* Fallback route */}
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </Suspense>

@@ -41,11 +41,6 @@ public class AuthController {
         return ResponseEntity.ok(authService.refresh(request.getRefreshToken()));
     }
 
-    /**
-     * Public on purpose: the 15-minute access token is often already expired when the user logs out.
-     * The refresh token in the body identifies the session to end. Without a body, an authenticated
-     * caller logs out of every device.
-     */
     @PostMapping("/logout")
     public ResponseEntity<Void> logout(@RequestBody(required = false) RefreshTokenRequest request) {
         if (request != null && request.getRefreshToken() != null && !request.getRefreshToken().isBlank()) {

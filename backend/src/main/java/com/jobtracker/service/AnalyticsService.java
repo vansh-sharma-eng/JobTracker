@@ -21,11 +21,13 @@ public class AnalyticsService {
 
     private final JobApplicationRepository jobRepository;
 
+    // Helper to get application date (falling back to createdAt)
     private static LocalDate effectiveDate(JobApplication j) {
         if (j.getAppliedDate() != null) return j.getAppliedDate();
         return j.getCreatedAt() != null ? j.getCreatedAt().toLocalDate() : LocalDate.now();
     }
 
+    // Helper to check if a job ever transitioned into one of the target stages
     private static boolean everReached(JobApplication j, JobApplication.JobStatus... targets) {
         java.util.Set<JobApplication.JobStatus> set = java.util.EnumSet.noneOf(JobApplication.JobStatus.class);
         set.addAll(java.util.Arrays.asList(targets));
@@ -41,7 +43,7 @@ public class AnalyticsService {
     public AnalyticsResponse getAnalytics(Long userId, int daysBack) {
         Specification<JobApplication> spec = (root, query, cb) -> cb.equal(root.get("user").get("id"), userId);
         LocalDate since = LocalDate.now().minusDays(Math.max(1, daysBack));
-        // daysBack now filters EVERY metric, not just the line chart
+
         List<JobApplication> jobs = jobRepository.findAll(spec).stream()
                 .filter(j -> !effectiveDate(j).isBefore(since))
                 .collect(Collectors.toList());
@@ -55,7 +57,7 @@ public class AnalyticsService {
                 .collect(Collectors.groupingBy(j -> j.getLocationType().name(), Collectors.counting()));
 
         long total = jobs.size();
-        // "Applied" = anything that left the SAVED stage; stages use "ever reached" so history is not lost
+        // applied count excludes saved bookmarks
         long applied = jobs.stream().filter(j -> j.getStatus() != JobApplication.JobStatus.SAVED).count();
         long reachedInterview = jobs.stream()
                 .filter(j -> everReached(j, JobApplication.JobStatus.INTERVIEW, JobApplication.JobStatus.OFFER)).count();
@@ -69,14 +71,13 @@ public class AnalyticsService {
         double responseRate = pct(responded, applied);
         double ghostRate = applied == 0 ? 0.0 : Math.max(0.0, Math.round((100.0 - responseRate) * 10.0) / 10.0);
 
-        // Applications per day (by applied date)
         Map<String, Long> byDay = new java.util.TreeMap<>();
         for (JobApplication j : jobs) byDay.merge(effectiveDate(j).toString(), 1L, Long::sum);
         List<AnalyticsResponse.TimeSeriesPoint> series = byDay.entrySet().stream()
                 .map(e -> AnalyticsResponse.TimeSeriesPoint.builder().date(e.getKey()).count(e.getValue()).build())
                 .collect(Collectors.toList());
 
-        // Last 6 weeks, bucketed by Monday so year boundaries are correct
+        // bucket last 6 weeks by monday
         LocalDate thisMonday = LocalDate.now().with(TemporalAdjusters.previousOrSame(java.time.DayOfWeek.MONDAY));
         Map<LocalDate, Long> weekly = new LinkedHashMap<>();
         for (int i = 5; i >= 0; i--) weekly.put(thisMonday.minusWeeks(i), 0L);
@@ -100,13 +101,12 @@ public class AnalyticsService {
                         .dropOffCount(0).build()
         );
 
-        // Insights computed ONLY from the user's own data
         List<String> insights = new ArrayList<>();
         if (total == 0) {
             insights.add("No applications in this period yet - add some to see insights.");
         } else {
-            // Best-converting source (min 2 applications so one lucky hit doesn't dominate)
-            Map<String, long[]> perSource = new HashMap<>(); // [applied, interviews]
+            // best interview rate by source (min 2 applications)
+            Map<String, long[]> perSource = new HashMap<>();
             for (JobApplication j : jobs) {
                 if (j.getSource() == null || j.getSource().isBlank() || j.getStatus() == JobApplication.JobStatus.SAVED) continue;
                 long[] a = perSource.computeIfAbsent(j.getSource(), k -> new long[2]);
@@ -150,4 +150,5 @@ public class AnalyticsService {
                 .applicationsByLocationType(byLocation)
                 .build();
     }
+}
 }

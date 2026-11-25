@@ -1,11 +1,7 @@
 import { useEffect, useState } from "react";
 import { useAuth } from "../context/useAuth";
 
-/**
- * useState that survives switching tabs (and reloads of the same browser tab) but is
- * scoped to the logged-in user, so one login never sees another login's text.
- * Starts empty for every new user - no sample data.
- */
+// keeps input in session storage so drafts aren't lost when switching tabs
 export default function usePersistentState(key, initial = "") {
   const { user } = useAuth();
   const storageKey = `jt-ai:${user?.id ?? user?.email ?? "anon"}:${key}`;
@@ -23,7 +19,7 @@ export default function usePersistentState(key, initial = "") {
     try {
       sessionStorage.setItem(storageKey, JSON.stringify(value));
     } catch {
-      /* storage unavailable - ignore */
+      // ignore storage error
     }
   }, [storageKey, value]);
 
