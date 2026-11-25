@@ -146,7 +146,3 @@ The backend tests run against in-memory H2, so no MySQL is needed. They cover au
 - Tokens are kept in `localStorage`, which is common for single-page apps but exposes them if a cross-site scripting bug is ever found. HttpOnly cookies would be safer.
 - Gmail classification is keyword matching on the subject and body, not a model, so it will miss some emails and occasionally match the wrong company.
 - Uploaded files sit on a Docker volume. Back it up together with the database.
-
-## License
-
-MIT
