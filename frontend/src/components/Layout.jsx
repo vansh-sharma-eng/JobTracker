@@ -54,7 +54,7 @@ const Layout = () => {
         <div
           className="min-h-screen flex flex-col flex-1 transition-[margin] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] pb-16 md:pb-0"
           style={{
-            marginLeft: typeof window !== "undefined" && window.innerWidth < 768 ? 0 : (sidebarOpen ? 260 : 74),
+            marginLeft: typeof window !== "undefined" && window.innerWidth < 768 ? 0 : (sidebarOpen ? 220 : 74),
           }}
         >
           <Toaster

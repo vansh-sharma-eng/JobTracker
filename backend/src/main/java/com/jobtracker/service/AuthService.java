@@ -90,9 +90,6 @@ public class AuthService {
         return issueTokens(user);
     }
 
-        return issueTokens(user);
-    }
-
     // Rotate refresh token and issue a fresh access token
     @Transactional(noRollbackFor = BadCredentialsException.class)
     public AuthResponse refresh(String refreshToken) {
@@ -179,5 +176,4 @@ public class AuthService {
             throw new IllegalStateException(e);
         }
     }
-}
 }

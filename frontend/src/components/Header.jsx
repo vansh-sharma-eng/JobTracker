@@ -1,13 +1,14 @@
-import { useState, useEffect, useContext } from "react";
+import { useState, useEffect, useRef, useContext } from "react";
 import { 
-  Search, 
   Plus, 
   Download, 
   Mail, 
   Bell, 
   Menu, 
   CalendarClock,
-  Sparkles
+  Sparkles,
+  X,
+  CheckCheck
 } from "lucide-react";
 import { getReminders } from "../api/integrations";
 import GmailSyncModal from "./GmailSyncModal";
@@ -15,8 +16,6 @@ import { MenuContext } from "./menuContext";
 
 const Header = ({
   onAddClick,
-  search,
-  onSearchChange,
   onExport,
   title = "Applications",
   subtitle = "",
@@ -25,6 +24,11 @@ const Header = ({
   const [showGmailModal, setShowGmailModal] = useState(false);
   const [reminders, setReminders] = useState([]);
   const [showRemindersDropdown, setShowRemindersDropdown] = useState(false);
+  const [bellRinging, setBellRinging] = useState(false);
+  const prevCountRef = useRef(0);
+
+  const dismissReminder = (id) => setReminders((prev) => prev.filter((r) => r.id !== id));
+  const dismissAll = () => setReminders([]);
   const { toggleSidebar } = useContext(MenuContext);
 
   const loadReminders = async () => {
@@ -41,6 +45,15 @@ const Header = ({
     const id = setInterval(loadReminders, 5 * 60 * 1000);
     return () => clearInterval(id);
   }, []);
+
+  // Ring the bell whenever new reminders arrive
+  useEffect(() => {
+    if (reminders.length > prevCountRef.current) {
+      setBellRinging(true);
+      setTimeout(() => setBellRinging(false), 800);
+    }
+    prevCountRef.current = reminders.length;
+  }, [reminders.length]);
 
   return (
     <>
@@ -81,34 +94,16 @@ const Header = ({
           </div>
         </div>
 
-        {/* Right: Search, Integrations & Actions */}
+        {/* Right: Integrations & Actions */}
         <div className="flex items-center gap-2 sm:gap-2.5">
-          {/* Global / Contextual Search */}
-          {onSearchChange && (
-            <div className="relative hidden md:block">
-              <label className="search w-[190px] lg:w-[260px] focus-within:!w-[290px] transition-all">
-                <Search size={15} aria-hidden="true" className="shrink-0 text-[var(--text-3)]" />
-                <input
-                  type="search"
-                  value={search ?? ""}
-                  onChange={(e) => onSearchChange(e.target.value)}
-                  placeholder="Filter company or role…"
-                  aria-label="Search applications"
-                  className="text-xs"
-                />
-              </label>
-            </div>
-          )}
-
           {/* Gmail Auto Sync Button */}
           <button
             type="button"
             onClick={() => setShowGmailModal(true)}
-            className="btn btn-ghost btn-sm hover:!bg-red-500/10 hover:!border-red-500/20 hover:!text-red-400 text-[var(--text-2)] gap-1.5"
-            title="Gmail auto-status sync"
+            className="btn btn-ghost btn-sm text-[var(--text-2)] hover:!text-white hover:!bg-white/[0.06] hover:!border-[var(--border-strong)] gap-1.5 transition-all"
             aria-label="Open Gmail Auto-Sync"
           >
-            <Mail size={15} className="text-red-400 shrink-0" />
+            <Mail size={15} className="text-indigo-400 shrink-0" />
             <span className="hidden lg:inline text-xs font-semibold">Gmail Sync</span>
           </button>
 
@@ -119,9 +114,11 @@ const Header = ({
               onClick={() => setShowRemindersDropdown((v) => !v)}
               className="btn btn-ghost btn-icon btn-sm relative text-[var(--text-2)] hover:text-white"
               aria-label={`Follow-up reminders (${reminders.length})`}
-              title="View follow-up reminders"
             >
-              <Bell size={16} />
+              <Bell
+                size={16}
+                className={`transition-colors ${reminders.length > 0 ? "text-amber-400 bell-glow" : ""} ${bellRinging ? "bell-ring" : ""}`}
+              />
               {reminders.length > 0 && (
                 <span className="absolute top-1.5 right-1.5 flex h-2 w-2">
                   <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75" />
@@ -132,15 +129,25 @@ const Header = ({
 
             {/* Reminders Popover */}
             {showRemindersDropdown && (
-              <div 
-                className="modal-in absolute right-0 mt-2 w-72 sm:w-80 rounded-xl bg-[var(--surface-2)] border border-[var(--border-strong)] p-3 shadow-2xl z-50 text-xs"
-              >
+              <div className="notif-drop-in absolute right-0 mt-2 w-72 sm:w-80 rounded-xl bg-[var(--surface-2)] border border-[var(--border-strong)] p-3 shadow-2xl z-50 text-xs overflow-hidden">
+                {/* subtle top glow line */}
+                <div className="absolute top-0 left-4 right-4 h-px bg-gradient-to-r from-transparent via-amber-400/50 to-transparent" />
+
                 <div className="flex items-center justify-between pb-2 mb-2 border-b border-[var(--border)] font-semibold text-white">
                   <span className="flex items-center gap-1.5">
                     <CalendarClock size={14} className="text-amber-400" />
                     Due Follow-ups ({reminders.length})
                   </span>
-                  <span className="caption text-[10px] text-[var(--text-3)]">Next 7 days</span>
+                  {reminders.length > 0 && (
+                    <button
+                      type="button"
+                      onClick={dismissAll}
+                      className="flex items-center gap-1 text-[10px] font-semibold text-[var(--text-3)] hover:text-green-400 transition-colors"
+                      title="Mark all as seen"
+                    >
+                      <CheckCheck size={12} /> Mark all seen
+                    </button>
+                  )}
                 </div>
 
                 {reminders.length === 0 ? (
@@ -151,18 +158,29 @@ const Header = ({
                   </div>
                 ) : (
                   <div className="max-h-60 overflow-y-auto space-y-1.5 pr-1">
-                    {reminders.map((r) => (
+                    {reminders.map((r, i) => (
                       <div
                         key={r.id}
-                        className="p-2.5 rounded-lg bg-[var(--surface-3)] border border-[var(--border)] hover:border-[var(--accent-border)] transition-all"
+                        className="notif-card-in p-2.5 rounded-lg bg-[var(--surface-3)] border border-[var(--border)] hover:border-amber-500/30 transition-colors"
+                        style={{ animationDelay: `${i * 55}ms` }}
                       >
                         <div className="flex items-start justify-between gap-2">
                           <p className="font-semibold text-white truncate text-xs">
                             {r.companyName}
                           </p>
-                          <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-300 shrink-0">
-                            {r.followUpDate}
-                          </span>
+                          <div className="flex items-center gap-1.5 shrink-0">
+                            <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-300">
+                              {r.followUpDate}
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() => dismissReminder(r.id)}
+                              className="p-0.5 rounded text-[var(--text-3)] hover:text-white hover:bg-white/10 transition-colors"
+                              title="Dismiss"
+                            >
+                              <X size={11} />
+                            </button>
+                          </div>
                         </div>
                         <p className="text-[11px] text-[var(--text-2)] truncate mt-0.5">
                           {r.role}

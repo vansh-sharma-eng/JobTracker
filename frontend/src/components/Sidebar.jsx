@@ -1,4 +1,4 @@
-import { NavLink } from "react-router-dom";
+import { useNavigate, useLocation } from "react-router-dom";
 import { 
   LayoutDashboard, 
   Kanban, 
@@ -22,9 +22,16 @@ const NAV = [
 
 const Sidebar = ({ open, onToggle, mobileOpen, onMobileClose }) => {
   const { user, logout } = useAuth();
+  const navigate = useNavigate();
+  const location = useLocation();
   const initials = user?.name
     ? user.name.split(" ").map((p) => p[0]).slice(0, 2).join("").toUpperCase()
     : "JT";
+
+  const goTo = (to) => {
+    navigate(to);
+    onMobileClose?.();
+  };
 
   return (
     <>
@@ -40,11 +47,11 @@ const Sidebar = ({ open, onToggle, mobileOpen, onMobileClose }) => {
       {/* Desktop & Mobile Drawer Rail */}
       <aside
         aria-label="Primary Navigation"
-        className={`fixed top-0 bottom-0 left-0 z-50 flex flex-col justify-between p-3.5 backdrop-blur-xl border-r transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] ${
-          mobileOpen ? "translate-x-0 !w-[270px] shadow-2xl" : "max-md:-translate-x-full"
+        className={`fixed top-0 bottom-0 left-0 z-50 flex flex-col justify-between p-3 backdrop-blur-xl border-r transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+          mobileOpen ? "translate-x-0 !w-[230px] shadow-2xl" : "max-md:-translate-x-full"
         }`}
         style={{
-          width: open ? 260 : 74,
+          width: open ? 220 : 74,
           background: "var(--sidebar)",
           borderColor: "var(--border)",
         }}
@@ -77,28 +84,36 @@ const Sidebar = ({ open, onToggle, mobileOpen, onMobileClose }) => {
 
           {/* Nav Items */}
           <nav className="flex flex-col gap-1">
-            {NAV.map(({ to, label, icon: Icon, end, isAi }) => (
-              <NavLink
-                key={to}
-                to={to}
-                end={end}
-                onClick={onMobileClose}
-                className={({ isActive }) =>
-                  `nav-link ${isActive ? "active" : ""} ${!open && !mobileOpen ? "nav-link-collapsed" : ""}`
-                }
-                title={!open && !mobileOpen ? label : undefined}
-              >
-                <Icon size={18} className="shrink-0" />
-                {(open || mobileOpen) && (
-                  <span className="flex-1 truncate text-[0.84rem]">{label}</span>
-                )}
-                {(open || mobileOpen) && isAi && (
-                  <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-gradient-to-r from-indigo-600 to-indigo-500 text-white leading-none shadow-sm">
-                    AI
-                  </span>
-                )}
-              </NavLink>
-            ))}
+            {NAV.map(({ to, label, icon: Icon, end, isAi }) => {
+              const isActive = end ? location.pathname === to : location.pathname.startsWith(to);
+              const collapsed = !open && !mobileOpen;
+              return (
+                <div key={to} className="relative group w-full">
+                  <button
+                    type="button"
+                    onClick={() => goTo(to)}
+                    className={`nav-link w-full text-left ${isActive ? "active" : ""} ${collapsed ? "nav-link-collapsed" : ""}`}
+                  >
+                    <Icon size={18} className="shrink-0" />
+                    {(open || mobileOpen) && (
+                      <span className="flex-1 truncate text-[0.84rem]">{label}</span>
+                    )}
+                    {(open || mobileOpen) && isAi && (
+                      <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-gradient-to-r from-indigo-600 to-indigo-500 text-white leading-none shadow-sm">
+                        AI
+                      </span>
+                    )}
+                  </button>
+
+                  {/* Custom soft tooltip — only in collapsed mode */}
+                  {collapsed && (
+                    <span className="pointer-events-none absolute left-full top-1/2 -translate-y-1/2 ml-3 px-2.5 py-1 rounded-lg bg-[var(--surface-2)] border border-[var(--border)] text-white text-xs font-medium whitespace-nowrap shadow-lg opacity-0 group-hover:opacity-100 transition-opacity duration-150 z-50">
+                      {label}
+                    </span>
+                  )}
+                </div>
+              );
+            })}
           </nav>
         </div>
 
@@ -114,19 +129,38 @@ const Sidebar = ({ open, onToggle, mobileOpen, onMobileClose }) => {
 
         {/* User Profile Card */}
         <div className="pt-3 border-t border-[var(--border)]">
-          <div
-            className={`sidebar-user-card bg-[var(--surface)] border border-[var(--border)] ${
-              !open && !mobileOpen ? "justify-center !p-1.5" : "p-2"
-            }`}
-          >
-            <div 
-              className="h-8 w-8 rounded-full flex items-center justify-center text-xs font-bold shrink-0 bg-indigo-600/15 text-indigo-400 border border-indigo-500/30"
-              title={user?.name || "User Profile"}
-            >
-              {initials}
+          {/* Collapsed: avatar only, logout pops to the right on hover */}
+          {!open && !mobileOpen ? (
+            <div className="group relative flex justify-center py-1">
+              <div
+                className="h-8 w-8 rounded-full flex items-center justify-center text-xs font-bold bg-indigo-600/15 text-indigo-400 border border-indigo-500/30 cursor-pointer"
+                title={user?.name || "User Profile"}
+              >
+                {initials}
+              </div>
+              {/* Hover bridge (pl-2) keeps group-hover active while moving cursor to the button */}
+              <div className="absolute left-full top-1/2 -translate-y-1/2 pl-2 opacity-0 group-hover:opacity-100 -translate-x-1 group-hover:translate-x-0 pointer-events-none group-hover:pointer-events-auto transition-all duration-200 z-50">
+                <button
+                  type="button"
+                  onClick={logout}
+                  aria-label="Log out"
+                  title="Log out"
+                  className="p-2 rounded-lg bg-[var(--surface-2)] border border-[var(--border)] text-[var(--text-3)] hover:text-red-400 hover:border-red-500/30 hover:bg-red-500/10 shadow-md cursor-pointer transition-colors"
+                >
+                  <LogOut size={14} />
+                </button>
+              </div>
             </div>
+          ) : (
+            /* Expanded: avatar + name/email + logout button */
+            <div className="sidebar-user-card bg-[var(--surface)] border border-[var(--border)] p-2">
+              <div
+                className="h-8 w-8 rounded-full flex items-center justify-center text-xs font-bold shrink-0 bg-indigo-600/15 text-indigo-400 border border-indigo-500/30"
+                title={user?.name || "User Profile"}
+              >
+                {initials}
+              </div>
 
-            {(open || mobileOpen) && (
               <div className="min-w-0 flex-1 ml-1.5">
                 <p className="text-xs font-semibold text-white truncate leading-tight">
                   {user?.name || "Candidate"}
@@ -135,17 +169,17 @@ const Sidebar = ({ open, onToggle, mobileOpen, onMobileClose }) => {
                   {user?.email || "active session"}
                 </p>
               </div>
-            )}
 
-            <button
-              onClick={logout}
-              aria-label="Log out"
-              title="Log out"
-              className="btn btn-ghost btn-icon btn-sm hover:!text-red-400 shrink-0 ml-auto"
-            >
-              <LogOut size={15} />
-            </button>
-          </div>
+              <button
+                onClick={logout}
+                aria-label="Log out"
+                title="Log out"
+                className="btn btn-ghost btn-icon btn-sm hover:!text-red-400 shrink-0 ml-auto"
+              >
+                <LogOut size={15} />
+              </button>
+            </div>
+          )}
         </div>
       </aside>
     </>

@@ -80,6 +80,18 @@ export default function Kanban() {
   const [loading, setLoading] = useState(true);
   const [draggedJobId, setDraggedJobId] = useState(null);
   const [dragOverCol, setDragOverCol] = useState(null);
+  const [openMenu, setOpenMenu] = useState(null);
+
+  useEffect(() => {
+    if (!openMenu) return;
+    const closeMenu = () => setOpenMenu(null);
+    window.addEventListener("click", closeMenu);
+    window.addEventListener("scroll", closeMenu, true);
+    return () => {
+      window.removeEventListener("click", closeMenu);
+      window.removeEventListener("scroll", closeMenu, true);
+    };
+  }, [openMenu]);
 
   const loadJobs = useCallback(async () => {
     setLoading(true);
@@ -225,7 +237,7 @@ export default function Kanban() {
             ))}
           </div>
         ) : (
-          <div className="flex xl:grid xl:grid-cols-5 gap-4.5 overflow-x-auto pb-4 snap-x [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          <div className="flex xl:grid xl:grid-cols-5 gap-4 overflow-x-auto pb-4 snap-x [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
             {COLUMNS.map((col) => {
               const items = board[col.key] || [];
               const Icon = col.icon;
@@ -235,7 +247,7 @@ export default function Kanban() {
                 <section
                   key={col.key}
                   aria-label={`${col.label} stage column`}
-                  className={`min-w-[280px] sm:min-w-[310px] xl:min-w-0 flex-1 flex flex-col rounded-2xl bg-[var(--surface)] border ${
+                  className={`min-w-[300px] sm:min-w-[320px] xl:min-w-0 flex-1 flex flex-col rounded-2xl bg-[var(--surface)] border ${
                     isOver ? "border-indigo-500 shadow-indigo-500/20 shadow-xl" : col.border
                   } shadow-lg shadow-black/30 overflow-hidden snap-start transition-all duration-200`}
                   onDragOver={(e) => handleDragOver(e, col.key)}
@@ -260,14 +272,12 @@ export default function Kanban() {
 
                   {/* Column Drop Area */}
                   <div
-                    className={`p-3 flex-1 flex flex-col gap-2.5 overflow-y-auto max-h-[calc(100vh-210px)] min-h-[220px] transition-colors duration-150 ${
-                      isOver ? "bg-indigo-600/10" : ""
-                    }`}
+                    className={`p-3 flex-1 flex flex-col gap-2.5 overflow-y-auto max-h-[calc(100vh-210px)] min-h-[220px] transition-colors duration-150 ${isOver ? "bg-indigo-600/10" : ""
+                      }`}
                   >
                     {items.length === 0 ? (
-                      <div className={`flex-1 flex flex-col items-center justify-center p-6 text-center border-2 border-dashed ${
-                        isOver ? "border-indigo-500/60 bg-indigo-500/5" : "border-[var(--border)]"
-                      } rounded-xl my-2 transition-colors`}>
+                      <div className={`flex-1 flex flex-col items-center justify-center p-6 text-center border-2 border-dashed ${isOver ? "border-indigo-500/60 bg-indigo-500/5" : "border-[var(--border)]"
+                        } rounded-xl my-2 transition-colors`}>
                         <p className="caption text-[11px] text-[var(--text-3)] font-medium">
                           {isOver ? "Drop to move here" : `No applications in ${col.label.toLowerCase()}`}
                         </p>
@@ -283,16 +293,15 @@ export default function Kanban() {
                             draggable
                             onDragStart={(e) => handleDragStart(e, job, col.key)}
                             onDragEnd={handleDragEnd}
-                            className={`card p-3.5 flex flex-col gap-2.5 rounded-xl border border-[var(--border)] bg-[var(--surface-2)] transition-all cursor-grab active:cursor-grabbing hover:border-[var(--border-strong)] hover:shadow-md ${
-                              isDragging
+                            className={`card p-3.5 flex flex-col gap-2.5 rounded-xl border border-[var(--border)] bg-[var(--surface-2)] transition-all cursor-grab active:cursor-grabbing hover:border-[var(--border-strong)] hover:shadow-md ${isDragging
                                 ? "opacity-40 scale-95 border-dashed border-indigo-400 rotate-1 shadow-2xl"
                                 : ""
-                            }`}
+                              }`}
                           >
                             <div className="flex items-start justify-between gap-2">
                               <div className="min-w-0 flex-1">
-                                <div className="flex items-center gap-1.5">
-                                  <h3 className="font-bold text-white text-xs sm:text-sm truncate leading-tight">
+                                <div className="flex items-start gap-1.5">
+                                  <h3 className="font-bold text-white text-xs sm:text-sm leading-tight line-clamp-2 break-words">
                                     {job.companyName}
                                   </h3>
                                   {safeHttpUrl(job.jobUrl) && (
@@ -301,41 +310,49 @@ export default function Kanban() {
                                       target="_blank"
                                       rel="noreferrer"
                                       aria-label={`Open job posting for ${job.companyName}`}
-                                      className="text-[var(--text-3)] hover:text-indigo-400 shrink-0"
+                                      className="text-[var(--text-3)] hover:text-indigo-400 shrink-0 mt-0.5"
                                       onClick={(e) => e.stopPropagation()}
                                     >
                                       <ExternalLink size={11} />
                                     </a>
                                   )}
                                 </div>
-                                <p className="caption text-[11px] text-[var(--text-2)] truncate mt-0.5">
+                                <p className="caption text-[11px] text-[var(--text-2)] line-clamp-2 mt-0.5">
                                   {job.role}
                                 </p>
                               </div>
 
                               <div className="flex items-center gap-1 shrink-0">
-                                {/* Quick Move Select */}
-                                <div className="relative">
-                                  <select
-                                    value={col.key}
-                                    onChange={(e) => moveJob(job.id, e.target.value)}
-                                    aria-label="Move application"
-                                    className="opacity-0 absolute inset-0 w-full h-full cursor-pointer z-10"
-                                  >
-                                    {COLUMNS.map((c) => (
-                                      <option key={c.key} value={c.key}>
-                                        Move to: {c.label}
-                                      </option>
-                                    ))}
-                                  </select>
-                                  <button
-                                    type="button"
-                                    className="p-1 rounded text-[var(--text-3)] hover:text-indigo-400 hover:bg-white/[0.04] transition-colors"
-                                    title="Move stage"
-                                  >
-                                    <ChevronDown size={13} />
-                                  </button>
-                                </div>
+                                {/* Quick Move Button */}
+                                <button
+                                  type="button"
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    if (openMenu?.jobId === job.id) {
+                                      setOpenMenu(null);
+                                    } else {
+                                      const rect = e.currentTarget.getBoundingClientRect();
+                                      const menuWidth = 160;
+                                      const left = Math.min(rect.left, window.innerWidth - menuWidth - 12);
+                                      setOpenMenu({
+                                        jobId: job.id,
+                                        colKey: col.key,
+                                        top: rect.bottom + 6,
+                                        left,
+                                      });
+                                    }
+                                  }}
+                                  aria-label="Move application"
+                                  aria-expanded={openMenu?.jobId === job.id}
+                                  className={`p-1 rounded transition-colors ${
+                                    openMenu?.jobId === job.id
+                                      ? "text-indigo-400 bg-white/[0.08]"
+                                      : "text-[var(--text-3)] hover:text-indigo-400 hover:bg-white/[0.04]"
+                                  }`}
+                                  title="Move stage"
+                                >
+                                  <ChevronDown size={13} />
+                                </button>
 
                                 <div
                                   className="p-1 text-[var(--text-3)] hover:text-white rounded"
@@ -400,6 +417,49 @@ export default function Kanban() {
           </div>
         )}
       </main>
+
+      {/* Floating Quick Move Menu */}
+      {openMenu && (
+        <div
+          onClick={(e) => e.stopPropagation()}
+          style={{ top: openMenu.top, left: openMenu.left }}
+          className="notif-drop-in fixed w-40 rounded-xl bg-[var(--surface-2)] border border-[var(--border-strong)] p-1.5 shadow-2xl z-50"
+        >
+          <p className="px-2 py-1 text-[10px] font-bold uppercase tracking-wider text-[var(--text-3)]">
+            Move to
+          </p>
+          {COLUMNS.map((c) => {
+            const ColIcon = c.icon;
+            const isCurrent = c.key === openMenu.colKey;
+            return (
+              <button
+                key={c.key}
+                type="button"
+                disabled={isCurrent}
+                onClick={() => {
+                  const targetId = openMenu.jobId;
+                  setOpenMenu(null);
+                  moveJob(targetId, c.key);
+                }}
+                className={`w-full flex items-center gap-2 px-2 py-1.5 rounded-lg text-xs text-left transition-colors ${
+                  isCurrent
+                    ? "bg-white/[0.06] text-white font-semibold cursor-default"
+                    : "text-[var(--text-2)] hover:text-white hover:bg-white/[0.05] cursor-pointer"
+                }`}
+              >
+                <ColIcon size={13} style={{ color: c.color }} />
+                <span className="flex-1">{c.label}</span>
+                {isCurrent && (
+                  <span
+                    className="h-1.5 w-1.5 rounded-full"
+                    style={{ background: c.color }}
+                  />
+                )}
+              </button>
+            );
+          })}
+        </div>
+      )}
     </>
   );
 }
