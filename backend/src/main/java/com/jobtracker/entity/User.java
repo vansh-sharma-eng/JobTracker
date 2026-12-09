@@ -34,6 +34,9 @@ public class User {
     @Builder.Default
     private Role role = Role.USER;
 
+    @Column(name = "profile_image_path", length = 500)
+    private String profileImagePath;
+
     @CreationTimestamp
     @Column(name = "created_at", updatable = false)
     private LocalDateTime createdAt;

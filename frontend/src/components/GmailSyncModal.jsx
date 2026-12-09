@@ -134,19 +134,19 @@ export default function GmailSyncModal({ onClose, onSyncSuccess }) {
       aria-modal="true"
       onMouseDown={(e) => e.target === e.currentTarget && onClose()}
     >
-      <div className="card modal-in flex flex-col w-full max-w-lg max-h-[calc(100dvh-2rem)] overflow-hidden bg-[#10121b] border-[var(--border-strong)] shadow-2xl">
+      <div className="card modal-in flex flex-col w-full max-w-lg max-h-[calc(100dvh-2rem)] overflow-hidden bg-[var(--surface)] border-[var(--border-strong)] shadow-2xl">
         {/* Header */}
-        <div className="flex items-center justify-between px-6 py-4.5 border-b border-[var(--border)] bg-[#131622]">
+        <div className="flex items-center justify-between px-6 py-4.5 border-b border-[var(--border)] bg-[var(--sidebar)]">
           <div className="flex items-center gap-3">
-            <div className="h-9 w-9 rounded-xl flex items-center justify-center bg-red-500/15 border border-red-500/30 text-red-400">
+            <div className="h-9 w-9 rounded-xl flex items-center justify-center bg-rose-500/10 border border-rose-500/25 text-rose-400">
               <Mail size={18} />
             </div>
             <div>
-              <h2 className="text-base font-bold text-white leading-tight">
-                Gmail Auto-Status Synchronization
+              <h2 className="text-base font-semibold text-[#f4f5f7] leading-tight">
+                Gmail Sync
               </h2>
-              <p className="caption text-[11px] text-[var(--text-3)]">
-                Detect interview invites, offers, and rejections automatically
+              <p className="text-xs text-[var(--text-3)]">
+                Scan recent emails for interview invites, offers, or updates
               </p>
             </div>
           </div>
@@ -187,7 +187,7 @@ export default function GmailSyncModal({ onClose, onSyncSuccess }) {
           </div>
 
           {/* Mode Switcher */}
-          <div className="seg w-full p-1 bg-[#0c0d15] rounded-xl border border-[var(--border)]">
+          <div className="seg w-full p-1 bg-[var(--sidebar)] rounded-xl border border-[var(--border)]">
             <button
               type="button"
               className={`flex-1 !py-1.5 text-xs font-bold rounded-lg transition-all ${activeTab === "scan"
@@ -196,7 +196,7 @@ export default function GmailSyncModal({ onClose, onSyncSuccess }) {
                 }`}
               onClick={() => setActiveTab("scan")}
             >
-              <Inbox size={13} className="inline mr-1.5" /> Inbox Scanner
+              <Inbox size={13} className="inline mr-1.5" /> Scan inbox
             </button>
             <button
               type="button"
@@ -206,7 +206,7 @@ export default function GmailSyncModal({ onClose, onSyncSuccess }) {
                 }`}
               onClick={() => setActiveTab("simulate")}
             >
-              <Sparkles size={13} className="inline mr-1.5" /> Email Classifier Test
+              <Sparkles size={13} className="inline mr-1.5" /> Test classifier
             </button>
           </div>
 
@@ -231,7 +231,7 @@ export default function GmailSyncModal({ onClose, onSyncSuccess }) {
                   <button
                     onClick={handleScan}
                     disabled={scanning}
-                    className="btn btn-primary flex-1 !h-10 text-xs font-bold shadow-md shadow-indigo-500/25"
+                    className="btn btn-primary flex-1 !h-10 text-xs font-bold"
                   >
                     <RefreshCw size={14} className={scanning ? "animate-spin" : ""} />
                     {scanning ? "Scanning Inbox..." : "Scan Inbox Now"}
@@ -265,7 +265,7 @@ export default function GmailSyncModal({ onClose, onSyncSuccess }) {
                       key={p.name}
                       type="button"
                       onClick={() => applyPreset(p)}
-                      className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-[var(--surface-3)] border border-[var(--border)] hover:border-indigo-400 text-zinc-300 transition-colors"
+                      className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-[var(--surface-3)] border border-[var(--border)] hover:border-emerald-400 text-zinc-300 transition-colors"
                     >
                       {idx === 0 ? "Interview" : idx === 1 ? "Rejection" : "Offer"}
                     </button>
@@ -309,7 +309,7 @@ export default function GmailSyncModal({ onClose, onSyncSuccess }) {
               <button
                 type="submit"
                 disabled={simulating}
-                className="btn btn-primary w-full !h-10 text-xs font-bold shadow-md shadow-indigo-500/25"
+                className="btn btn-primary w-full !h-10 text-xs font-bold"
               >
                 <Send size={14} />
                 {simulating ? "Classifying Message..." : "Classify & Update Matching Application"}

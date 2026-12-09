@@ -11,7 +11,8 @@ import {
   Trophy,
   XCircle,
   GripVertical,
-  ChevronDown
+  ChevronDown,
+  AlertTriangle
 } from "lucide-react";
 import Header from "../components/Header";
 import { fetchJobs, updateJobStatus } from "../api/jobs";
@@ -22,16 +23,16 @@ const COLUMNS = [
     key: "SAVED",
     label: "Saved",
     icon: Bookmark,
-    color: "#c084fc",
-    border: "border-purple-500/25",
-    badge: "bg-purple-500/15 text-purple-300"
+    color: "#94a3b8",
+    border: "border-slate-500/20",
+    badge: "bg-slate-500/15 text-slate-300"
   },
   {
     key: "APPLIED",
     label: "Applied",
     icon: Send,
     color: "#38bdf8",
-    border: "border-sky-500/25",
+    border: "border-sky-500/20",
     badge: "bg-sky-500/15 text-sky-300"
   },
   {
@@ -39,23 +40,23 @@ const COLUMNS = [
     label: "Interview",
     icon: MessageSquare,
     color: "#fbbf24",
-    border: "border-amber-500/25",
+    border: "border-amber-500/20",
     badge: "bg-amber-500/15 text-amber-300"
   },
   {
     key: "OFFER",
     label: "Offer",
     icon: Trophy,
-    color: "#818cf8",
-    border: "border-indigo-500/25",
-    badge: "bg-indigo-500/15 text-indigo-300"
+    color: "#34d399",
+    border: "border-emerald-500/20",
+    badge: "bg-emerald-500/15 text-emerald-300"
   },
   {
     key: "REJECTED",
     label: "Rejected",
     icon: XCircle,
     color: "#f87171",
-    border: "border-red-500/25",
+    border: "border-red-500/20",
     badge: "bg-red-500/15 text-red-300"
   },
 ];
@@ -69,7 +70,7 @@ const EMPTY_BOARD = {
 };
 
 const LOCATION_DOT = {
-  REMOTE: "#818cf8",
+  REMOTE: "#34d399",
   HYBRID: "#fbbf24",
   ONSITE: "#38bdf8",
   "ON-SITE": "#38bdf8",
@@ -81,6 +82,7 @@ export default function Kanban() {
   const [draggedJobId, setDraggedJobId] = useState(null);
   const [dragOverCol, setDragOverCol] = useState(null);
   const [openMenu, setOpenMenu] = useState(null);
+  const [pendingReverseMove, setPendingReverseMove] = useState(null);
 
   useEffect(() => {
     if (!openMenu) return;
@@ -117,21 +119,7 @@ export default function Kanban() {
     loadJobs();
   }, [loadJobs]);
 
-  const moveJob = async (jobId, targetStatus) => {
-    let sourceStatus = null;
-    let jobToMove = null;
-
-    for (const [colKey, items] of Object.entries(board)) {
-      const found = items.find((j) => String(j.id) === String(jobId));
-      if (found) {
-        sourceStatus = colKey;
-        jobToMove = found;
-        break;
-      }
-    }
-
-    if (!jobToMove || sourceStatus === targetStatus) return;
-
+  const executeMove = async (jobId, sourceStatus, targetStatus, jobToMove) => {
     const previousBoard = JSON.parse(JSON.stringify(board));
 
     setBoard((prev) => {
@@ -151,6 +139,39 @@ export default function Kanban() {
       toast.error("Failed to update status");
       setBoard(previousBoard);
     }
+  };
+
+  const moveJob = async (jobId, targetStatus) => {
+    let sourceStatus = null;
+    let jobToMove = null;
+
+    for (const [colKey, items] of Object.entries(board)) {
+      const found = items.find((j) => String(j.id) === String(jobId));
+      if (found) {
+        sourceStatus = colKey;
+        jobToMove = found;
+        break;
+      }
+    }
+
+    if (!jobToMove || sourceStatus === targetStatus) return;
+
+    const sourceIndex = COLUMNS.findIndex((c) => c.key === sourceStatus);
+    const targetIndex = COLUMNS.findIndex((c) => c.key === targetStatus);
+
+    if (sourceIndex !== -1 && targetIndex !== -1 && targetIndex < sourceIndex) {
+      setPendingReverseMove({
+        jobId,
+        sourceStatus,
+        targetStatus,
+        jobToMove,
+        sourceLabel: COLUMNS[sourceIndex].label,
+        targetLabel: COLUMNS[targetIndex].label,
+      });
+      return;
+    }
+
+    await executeMove(jobId, sourceStatus, targetStatus, jobToMove);
   };
 
   const handleDragStart = (e, job, colKey) => {
@@ -220,8 +241,8 @@ export default function Kanban() {
   return (
     <>
       <Header
-        title="Interactive Pipeline Kanban"
-        subtitle="Drag applications across recruiting stages to auto-sync statuses"
+        title="Kanban Board"
+        subtitle="Drag cards between columns to update application status"
         onSyncSuccess={loadJobs}
       />
 
@@ -247,8 +268,8 @@ export default function Kanban() {
                 <section
                   key={col.key}
                   aria-label={`${col.label} stage column`}
-                  className={`min-w-[300px] sm:min-w-[320px] xl:min-w-0 flex-1 flex flex-col rounded-2xl bg-[var(--surface)] border ${
-                    isOver ? "border-indigo-500 shadow-indigo-500/20 shadow-xl" : col.border
+                  className={`min-w-[300px] sm:min-w-[320px] xl:min-w-0 flex-1 flex flex-col rounded-xl bg-[var(--surface)] border ${
+                    isOver ? "border-emerald-400/70 shadow-xl" : col.border
                   } shadow-lg shadow-black/30 overflow-hidden snap-start transition-all duration-200`}
                   onDragOver={(e) => handleDragOver(e, col.key)}
                   onDragLeave={(e) => handleDragLeave(e, col.key)}
@@ -256,27 +277,27 @@ export default function Kanban() {
                 >
                   {/* Column Header */}
                   <div
-                    className="p-3.5 flex items-center justify-between border-b border-[var(--border)] bg-[#10121b]"
-                    style={{ borderTop: `3px solid ${col.color}` }}
+                    className="p-3.5 flex items-center justify-between border-b border-[var(--border)] bg-[var(--sidebar)]"
+                    style={{ borderTop: `2.5px solid ${col.color}` }}
                   >
                     <div className="flex items-center gap-2">
-                      <Icon size={16} style={{ color: col.color }} />
-                      <h2 className="font-bold text-xs uppercase tracking-wider text-white">
+                      <Icon size={15} style={{ color: col.color }} />
+                      <h2 className="font-semibold text-[13px] text-white">
                         {col.label}
                       </h2>
                     </div>
-                    <span className={`text-[11px] font-extrabold px-2 py-0.5 rounded-full ${col.badge}`}>
+                    <span className={`font-mono-human text-[11px] font-semibold px-2 py-0.5 rounded-full tabular-nums ${col.badge}`}>
                       {items.length}
                     </span>
                   </div>
 
                   {/* Column Drop Area */}
                   <div
-                    className={`p-3 flex-1 flex flex-col gap-2.5 overflow-y-auto max-h-[calc(100vh-210px)] min-h-[220px] transition-colors duration-150 ${isOver ? "bg-indigo-600/10" : ""
+                    className={`p-3 flex-1 flex flex-col gap-2.5 overflow-y-auto max-h-[calc(100vh-210px)] min-h-[220px] transition-colors duration-150 ${isOver ? "bg-emerald-500/[0.06]" : ""
                       }`}
                   >
                     {items.length === 0 ? (
-                      <div className={`flex-1 flex flex-col items-center justify-center p-6 text-center border-2 border-dashed ${isOver ? "border-indigo-500/60 bg-indigo-500/5" : "border-[var(--border)]"
+                      <div className={`flex-1 flex flex-col items-center justify-center p-6 text-center border-2 border-dashed ${isOver ? "border-emerald-400/60 bg-emerald-500/5" : "border-[var(--border)]"
                         } rounded-xl my-2 transition-colors`}>
                         <p className="caption text-[11px] text-[var(--text-3)] font-medium">
                           {isOver ? "Drop to move here" : `No applications in ${col.label.toLowerCase()}`}
@@ -294,7 +315,7 @@ export default function Kanban() {
                             onDragStart={(e) => handleDragStart(e, job, col.key)}
                             onDragEnd={handleDragEnd}
                             className={`card p-3.5 flex flex-col gap-2.5 rounded-xl border border-[var(--border)] bg-[var(--surface-2)] transition-all cursor-grab active:cursor-grabbing hover:border-[var(--border-strong)] hover:shadow-md ${isDragging
-                                ? "opacity-40 scale-95 border-dashed border-indigo-400 rotate-1 shadow-2xl"
+                                ? "opacity-40 scale-95 border-dashed border-emerald-400 rotate-1 shadow-2xl"
                                 : ""
                               }`}
                           >
@@ -310,7 +331,7 @@ export default function Kanban() {
                                       target="_blank"
                                       rel="noreferrer"
                                       aria-label={`Open job posting for ${job.companyName}`}
-                                      className="text-[var(--text-3)] hover:text-indigo-400 shrink-0 mt-0.5"
+                                      className="text-[var(--text-3)] hover:text-emerald-300 shrink-0 mt-0.5"
                                       onClick={(e) => e.stopPropagation()}
                                     >
                                       <ExternalLink size={11} />
@@ -346,8 +367,8 @@ export default function Kanban() {
                                   aria-expanded={openMenu?.jobId === job.id}
                                   className={`p-1 rounded transition-colors ${
                                     openMenu?.jobId === job.id
-                                      ? "text-indigo-400 bg-white/[0.08]"
-                                      : "text-[var(--text-3)] hover:text-indigo-400 hover:bg-white/[0.04]"
+                                      ? "text-emerald-300 bg-white/[0.08]"
+                                      : "text-[var(--text-3)] hover:text-emerald-300 hover:bg-white/[0.04]"
                                   }`}
                                   title="Move stage"
                                 >
@@ -373,7 +394,7 @@ export default function Kanban() {
                               </span>
 
                               {job.salary && (
-                                <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-indigo-500/15 text-indigo-300 border border-indigo-500/25">
+                                <span className="font-mono-human text-[10px] font-semibold px-2 py-0.5 rounded-md bg-emerald-500/10 text-emerald-300 border border-emerald-500/20">
                                   ₹ {job.salary}
                                 </span>
                               )}
@@ -381,7 +402,7 @@ export default function Kanban() {
                               {job.tags?.slice(0, 2).map((t) => (
                                 <span
                                   key={t.id}
-                                  className="text-[10px] font-medium px-1.5 py-0.2 rounded border"
+                                  className="text-[11px] font-medium px-1.5 py-0.5 rounded border"
                                   style={{ borderColor: `${t.color}35`, color: t.color }}
                                 >
                                   {t.name}
@@ -458,6 +479,69 @@ export default function Kanban() {
               </button>
             );
           })}
+        </div>
+      )}
+
+      {/* Reverse Move Confirmation Modal */}
+      {pendingReverseMove && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-4"
+          onClick={() => setPendingReverseMove(null)}
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="reverse-move-title"
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-md rounded-2xl bg-[var(--surface-2)] border border-[var(--border-strong)] p-5 shadow-2xl space-y-4"
+          >
+            <div className="flex items-start gap-3">
+              <div className="h-10 w-10 rounded-xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-400 shrink-0">
+                <AlertTriangle size={20} />
+              </div>
+              <div className="min-w-0">
+                <h3 id="reverse-move-title" className="text-sm font-semibold text-white">
+                  Confirm reverse move
+                </h3>
+                <p className="text-xs text-[var(--text-2)] mt-1 leading-relaxed">
+                  Are you sure you want to move{" "}
+                  <span className="font-semibold text-white">
+                    {pendingReverseMove.jobToMove.companyName}
+                  </span>{" "}
+                  back from{" "}
+                  <span className="font-semibold text-amber-300">
+                    {pendingReverseMove.sourceLabel}
+                  </span>{" "}
+                  to{" "}
+                  <span className="font-semibold text-emerald-300">
+                    {pendingReverseMove.targetLabel}
+                  </span>
+                  ?
+                </p>
+              </div>
+            </div>
+
+            <div className="flex items-center justify-end gap-2 pt-2 border-t border-[var(--border)]">
+              <button
+                type="button"
+                onClick={() => setPendingReverseMove(null)}
+                className="btn btn-ghost btn-sm text-xs font-semibold"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  const move = pendingReverseMove;
+                  setPendingReverseMove(null);
+                  executeMove(move.jobId, move.sourceStatus, move.targetStatus, move.jobToMove);
+                }}
+                className="btn btn-primary btn-sm text-xs font-semibold"
+              >
+                OK, Move Back
+              </button>
+            </div>
+          </div>
         </div>
       )}
     </>

@@ -18,7 +18,7 @@ function loadGsi() {
   });
 }
 
-export default function GoogleSignIn({ onToken, onError, text = "signin_with" }) {
+export default function GoogleSignIn({ onToken, onError, text = "signin_with", variant = "default" }) {
   const ref = useRef(null);
 
   const onTokenRef = useRef(onToken);
@@ -64,7 +64,7 @@ export default function GoogleSignIn({ onToken, onError, text = "signin_with" })
       <button
         type="button"
         onClick={handleManualClick}
-        className="btn-google"
+        className={variant === "clean" ? "btn-google-clean" : "btn-google"}
       >
         <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
           <path

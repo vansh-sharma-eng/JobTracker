@@ -23,6 +23,9 @@ public class FileStorageService {
     private static final java.util.Set<String> ALLOWED_EXTENSIONS = java.util.Set.of(".pdf", ".doc", ".docx", ".txt",
             ".rtf", ".odt", ".png", ".jpg", ".jpeg");
 
+    private static final java.util.Set<String> ALLOWED_IMAGE_EXTENSIONS = java.util.Set.of(".png", ".jpg", ".jpeg",
+            ".webp", ".gif");
+
     private Path root;
 
     @PostConstruct
@@ -65,6 +68,47 @@ public class FileStorageService {
             Files.copy(file.getInputStream(), target, StandardCopyOption.REPLACE_EXISTING);
         } catch (IOException e) {
             throw new FileStorageException("Failed to store file " + originalName, e);
+        }
+
+        return relativePath;
+    }
+
+    public String storeProfileImage(MultipartFile file) {
+        String originalName = StringUtils
+                .cleanPath(file.getOriginalFilename() == null ? "avatar" : file.getOriginalFilename());
+
+        if (originalName.contains("..")) {
+            throw new FileStorageException("Filename contains invalid path sequence: " + originalName);
+        }
+
+        if (file.isEmpty()) {
+            throw new FileStorageException("Uploaded image file is empty");
+        }
+
+        String contentType = file.getContentType();
+        if (contentType != null && !contentType.toLowerCase().startsWith("image/")) {
+            throw new FileStorageException("Only image files are allowed for profile picture");
+        }
+
+        String extension = "";
+        int dot = originalName.lastIndexOf('.');
+        if (dot >= 0) {
+            extension = originalName.substring(dot).toLowerCase();
+        }
+        if (!ALLOWED_IMAGE_EXTENSIONS.contains(extension)) {
+            throw new FileStorageException("Image type not allowed. Allowed: png, jpg, jpeg, webp, gif");
+        }
+
+        String storedName = UUID.randomUUID() + extension;
+        String relativePath = "avatars/" + storedName;
+
+        try {
+            Path targetDir = root.resolve("avatars");
+            Files.createDirectories(targetDir);
+            Path target = targetDir.resolve(storedName);
+            Files.copy(file.getInputStream(), target, StandardCopyOption.REPLACE_EXISTING);
+        } catch (IOException e) {
+            throw new FileStorageException("Failed to store profile image " + originalName, e);
         }
 
         return relativePath;

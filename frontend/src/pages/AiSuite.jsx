@@ -7,10 +7,10 @@ import InterviewPrepTab from "../components/ai/InterviewPrepTab";
 import SmartParserTab from "../components/ai/SmartParserTab";
 
 const TABS = [
-  { id: "resume", label: "Resume ATS Match", icon: Sparkles, desc: "Keyword gap & scoring" },
-  { id: "cover", label: "Cover Letter Generator", icon: FileText, desc: "Personalized pitch" },
-  { id: "interview", label: "Interview Prep & Q&A", icon: HelpCircle, desc: "STAR model answers" },
-  { id: "parser", label: "1-Click Job Parser", icon: Wand2, desc: "Extract posting details" },
+  { id: "resume", label: "Resume Check", icon: Sparkles, desc: "Compare against job post" },
+  { id: "cover", label: "Cover Letter", icon: FileText, desc: "Draft a tailored letter" },
+  { id: "interview", label: "Interview Prep", icon: HelpCircle, desc: "Practice questions" },
+  { id: "parser", label: "Job Parser", icon: Wand2, desc: "Extract job details" },
 ];
 
 export default function AiSuite() {
@@ -19,13 +19,12 @@ export default function AiSuite() {
   return (
     <>
       <Header
-        title="AI Career Copilot"
-        subtitle="Intelligent ATS analysis, personalized cover letters, and interview simulations"
+        title="AI Tools"
+        subtitle="Check resume keywords, draft cover letters, and prepare for interviews"
       />
 
       <main className="flex-1 p-4 sm:p-6 lg:p-8 space-y-6 max-w-[1600px] w-full mx-auto">
-        {/* Sub-navigation Segmented Grid */}
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-2.5 p-1.5 rounded-2xl bg-[#0c121b] border border-[var(--border)]">
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-2.5 p-1.5 rounded-xl bg-[var(--sidebar)] border border-[var(--border)]">
           {TABS.map(({ id, label, icon: Icon, desc }) => {
             const isActive = activeTab === id;
             return (
@@ -33,22 +32,22 @@ export default function AiSuite() {
                 key={id}
                 type="button"
                 onClick={() => setActiveTab(id)}
-                className={`flex items-center gap-2.5 p-3 rounded-xl text-left transition-all ${
+                className={`flex items-center gap-2.5 p-3 rounded-lg text-left transition-all ${
                   isActive
-                    ? "bg-[var(--surface-3)] text-white shadow-md border border-[#6366f1]/40"
+                    ? "bg-[var(--surface-3)] text-white shadow-sm border border-emerald-500/35"
                     : "text-[var(--text-2)] hover:text-white hover:bg-white/[0.02]"
                 }`}
               >
                 <div 
                   className={`p-2 rounded-lg shrink-0 ${
-                    isActive ? "bg-[#6366f1] text-white shadow-sm" : "bg-white/[0.04] text-[var(--text-3)]"
+                    isActive ? "bg-emerald-400 text-[#0b0d12]" : "bg-white/[0.04] text-[var(--text-3)]"
                   }`}
                 >
                   <Icon size={16} />
                 </div>
                 <div className="min-w-0">
-                  <div className="font-bold text-xs truncate leading-tight">{label}</div>
-                  <div className="caption text-[10px] text-[var(--text-3)] truncate hidden sm:block mt-0.5">
+                  <div className="font-semibold text-[13px] truncate leading-tight">{label}</div>
+                  <div className="text-[11px] text-[var(--text-3)] truncate hidden sm:block mt-0.5">
                     {desc}
                   </div>
                 </div>
@@ -57,7 +56,6 @@ export default function AiSuite() {
           })}
         </div>
 
-        {/* Dynamic Tab Views */}
         <div className="modal-in">
           {activeTab === "resume" && <ResumeMatcherTab />}
           {activeTab === "cover" && <CoverLetterTab />}

@@ -1,16 +1,20 @@
 import { useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import toast from "react-hot-toast";
-import { Zap } from "lucide-react";
+import { Moon, Sun } from "lucide-react";
 import { useAuth } from "../context/useAuth";
+import { useTheme } from "../context/useTheme";
 import GoogleSignIn from "../components/GoogleSignIn";
+import BrandLogo from "../components/BrandLogo";
 import { GOOGLE_ENABLED } from "../components/googleConfig";
 
 const Login = () => {
   const { login, googleLogin, loading } = useAuth();
+  const { theme, toggleTheme } = useTheme();
   const navigate = useNavigate();
 
   const [form, setForm] = useState({ email: "", password: "" });
+  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
 
   const handleChange = (e) => {
@@ -26,8 +30,7 @@ const Login = () => {
       toast.success("Welcome back");
       navigate("/");
     } catch (err) {
-      const message = err?.response?.data?.message || "Invalid email or password";
-      setError(message);
+      setError(err?.response?.data?.message || "Invalid email or password");
     }
   };
 
@@ -44,85 +47,134 @@ const Login = () => {
   };
 
   return (
-    <div className="min-h-screen bg-[var(--bg)] flex items-center justify-center p-3 sm:p-4 selection:bg-indigo-500/30 selection:text-white">
-      <div className="w-full max-w-[390px] my-auto">
-        {/* Brand Header */}
-        <div className="flex items-center gap-2.5 justify-center mb-3 sm:mb-4">
-          <div className="h-8 w-8 rounded-xl flex items-center justify-center bg-gradient-to-tr from-indigo-600 to-violet-500 text-white shadow-md shadow-indigo-600/30">
-            <Zap size={18} fill="currentColor" strokeWidth={0} />
-          </div>
-          <h1 className="text-xl font-bold tracking-tight text-white">
-            Job<span className="text-indigo-400">Tracker</span>
-          </h1>
-        </div>
+    <div className="min-h-screen bg-[var(--bg)] text-[var(--text)] flex flex-col">
+      <header className="w-full max-w-5xl mx-auto px-5 sm:px-8 h-20 flex items-center justify-between">
+        <Link to="/" className="flex items-center gap-2.5">
+          <BrandLogo size={28} />
+          <span className="text-[17px] font-semibold tracking-tight text-[var(--text)]">
+            JobTracker
+          </span>
+        </Link>
+        <button
+          type="button"
+          onClick={toggleTheme}
+          aria-label={theme === "dark" ? "Switch to light theme" : "Switch to dark theme"}
+          className="h-9 w-9 rounded-full flex items-center justify-center border border-[var(--border)] bg-[var(--surface)] text-[var(--text-2)] hover:text-[var(--text)] transition-colors cursor-pointer"
+        >
+          {theme === "dark" ? <Sun size={16} /> : <Moon size={16} />}
+        </button>
+      </header>
 
-        {/* Card Form */}
-        <form onSubmit={handleSubmit} className="card p-5 sm:p-6 shadow-2xl border border-[var(--border)] bg-[#10121b]/95 backdrop-blur-md">
-          <h2 className="text-white text-lg font-bold tracking-tight mb-0.5">Welcome back</h2>
-          <p className="text-[var(--text-2)] text-xs mb-3.5">Log in to keep tracking your applications</p>
+      <main className="flex-1 flex items-center justify-center px-4 pb-12">
+        <div className="relative w-full max-w-[360px] rounded-2xl bg-[var(--surface)] border border-[var(--border-strong)] p-5 sm:p-6 shadow-2xl overflow-hidden">
+          <div className="absolute top-0 inset-x-6 h-px bg-gradient-to-r from-transparent via-emerald-400/60 to-transparent" />
+
+          <div className="inline-flex p-1 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] mb-4">
+            <span className="px-3 py-1 rounded-lg text-xs font-semibold bg-[var(--surface)] text-[var(--text)] shadow-sm">
+              Sign in
+            </span>
+            <Link
+              to="/register"
+              className="px-3 py-1 rounded-lg text-xs font-semibold text-[var(--text-3)] hover:text-[var(--text)] transition-colors"
+            >
+              Create account
+            </Link>
+          </div>
+
+          <div className="mb-4">
+            <h1 className="text-lg font-semibold tracking-tight text-[var(--text)]">
+              Welcome back
+            </h1>
+            <p className="text-xs text-[var(--text-2)] mt-0.5">
+              Sign in to open your job applications.
+            </p>
+          </div>
 
           {error && (
-            <div className="alert-error mb-3 text-xs py-2 px-3" role="alert">
+            <div
+              className="mb-3 rounded-lg border border-red-500/30 bg-red-500/10 px-3 py-2 text-xs font-medium text-red-400"
+              role="alert"
+            >
               {error}
             </div>
           )}
 
-          <GoogleSignIn onToken={handleGoogleToken} onError={setError} text="signin_with" />
-
-          {GOOGLE_ENABLED && (
-            <div className="flex items-center gap-3 my-2.5">
-              <span className="h-px bg-[var(--border)] flex-1" />
-              <span className="caption text-[10px] font-semibold uppercase tracking-wider text-[var(--text-3)]">or with email</span>
-              <span className="h-px bg-[var(--border)] flex-1" />
-            </div>
-          )}
-
-          <div className="space-y-2.5">
+          <form onSubmit={handleSubmit} className="space-y-3">
             <div>
-              <label htmlFor="email" className="label text-xs !mb-1 font-medium">Email</label>
+              <label
+                htmlFor="email"
+                className="block text-xs font-medium text-[var(--text-2)] mb-1"
+              >
+                Email
+              </label>
               <input
                 id="email"
                 type="email"
                 name="email"
+                autoComplete="email"
                 required
                 value={form.email}
                 onChange={handleChange}
                 placeholder="you@example.com"
-                className="input !h-9 text-xs"
+                className="input h-9.5 text-sm"
               />
             </div>
 
             <div>
-              <label htmlFor="password" className="label text-xs !mb-1 font-medium">Password</label>
+              <div className="flex items-center justify-between mb-1">
+                <label
+                  htmlFor="password"
+                  className="block text-xs font-medium text-[var(--text-2)]"
+                >
+                  Password
+                </label>
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((prev) => !prev)}
+                  aria-label={showPassword ? "Hide password" : "Show password"}
+                  className="text-[11px] text-[var(--text-3)] hover:text-[var(--text)] transition-colors cursor-pointer"
+                >
+                  {showPassword ? "Hide" : "Show"}
+                </button>
+              </div>
               <input
                 id="password"
-                type="password"
+                type={showPassword ? "text" : "password"}
                 name="password"
+                autoComplete="current-password"
                 required
                 value={form.password}
                 onChange={handleChange}
-                placeholder="••••••••"
-                className="input !h-9 text-xs"
+                placeholder="Enter your password"
+                className="input h-9.5 text-sm"
               />
             </div>
-          </div>
 
-          <button
-            type="submit"
-            disabled={loading}
-            className="btn btn-primary w-full !h-10 mt-3 text-xs font-semibold"
-          >
-            {loading ? "Logging in..." : "Log in"}
-          </button>
+            <button
+              type="submit"
+              disabled={loading}
+              className="btn btn-primary w-full h-9.5 text-sm font-semibold mt-1 cursor-pointer"
+            >
+              {loading ? "Signing in..." : "Sign in"}
+            </button>
+          </form>
 
-          <p className="text-[var(--text-2)] text-xs text-center mt-3.5">
-            Don't have an account?{" "}
-            <Link to="/register" className="text-indigo-400 font-semibold hover:underline">
-              Sign up
-            </Link>
-          </p>
-        </form>
-      </div>
+          {GOOGLE_ENABLED && (
+            <div className="flex items-center gap-3 my-3.5">
+              <span className="h-px bg-[var(--border)] flex-1" />
+              <span className="text-[11px] text-[var(--text-3)]">or</span>
+              <span className="h-px bg-[var(--border)] flex-1" />
+            </div>
+          )}
+
+          <GoogleSignIn
+            onToken={handleGoogleToken}
+            onError={setError}
+            text="signin_with"
+            variant="clean"
+          />
+        </div>
+      </main>
     </div>
   );
 };

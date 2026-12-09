@@ -1,10 +1,11 @@
 import { useState, useEffect, useRef, useContext } from "react";
-import { 
-  Plus, 
-  Download, 
-  Mail, 
-  Bell, 
-  Menu, 
+import { useNavigate } from "react-router-dom";
+import {
+  Plus,
+  Download,
+  Mail,
+  Bell,
+  Menu,
   CalendarClock,
   Sparkles,
   X,
@@ -13,6 +14,7 @@ import {
 import { getReminders } from "../api/integrations";
 import GmailSyncModal from "./GmailSyncModal";
 import { MenuContext } from "./menuContext";
+import { useAuth } from "../context/useAuth";
 
 const Header = ({
   onAddClick,
@@ -30,6 +32,16 @@ const Header = ({
   const dismissReminder = (id) => setReminders((prev) => prev.filter((r) => r.id !== id));
   const dismissAll = () => setReminders([]);
   const { toggleSidebar } = useContext(MenuContext);
+  const { user } = useAuth();
+  const navigate = useNavigate();
+  const initials = user?.name
+    ? user.name
+        .split(" ")
+        .map((p) => p[0])
+        .slice(0, 2)
+        .join("")
+        .toUpperCase()
+    : "JT";
 
   const loadReminders = async () => {
     try {
@@ -59,9 +71,9 @@ const Header = ({
     <>
       <header
         className="sticky top-0 z-30 flex items-center justify-between gap-3 px-4 sm:px-6 h-[66px] backdrop-blur-xl border-b transition-colors"
-        style={{ 
-          background: "rgba(8, 12, 18, 0.88)", 
-          borderColor: "var(--border)" 
+        style={{
+          background: "color-mix(in srgb, var(--bg) 88%, transparent)",
+          borderColor: "var(--border)"
         }}
       >
         {/* Left: Mobile Drawer Trigger + Titles */}
@@ -77,7 +89,7 @@ const Header = ({
 
           <div className="min-w-0">
             <div className="flex items-center gap-2">
-              <h1 className="text-base sm:text-lg font-bold tracking-tight text-white truncate leading-tight">
+              <h1 className="text-[17px] sm:text-[19px] font-semibold tracking-tight text-[var(--text)] truncate leading-tight">
                 {title}
               </h1>
               {reminders.length > 0 && (
@@ -87,7 +99,7 @@ const Header = ({
               )}
             </div>
             {subtitle && (
-              <p className="caption text-[11px] truncate text-[var(--text-3)] hidden sm:block">
+              <p className="text-xs truncate text-[var(--text-3)] hidden sm:block mt-0.5">
                 {subtitle}
               </p>
             )}
@@ -103,7 +115,7 @@ const Header = ({
             className="btn btn-ghost btn-sm text-[var(--text-2)] hover:!text-white hover:!bg-white/[0.06] hover:!border-[var(--border-strong)] gap-1.5 transition-all"
             aria-label="Open Gmail Auto-Sync"
           >
-            <Mail size={15} className="text-indigo-400 shrink-0" />
+            <Mail size={15} className="text-emerald-400 shrink-0" />
             <span className="hidden lg:inline text-xs font-semibold">Gmail Sync</span>
           </button>
 
@@ -130,8 +142,8 @@ const Header = ({
             {/* Reminders Popover */}
             {showRemindersDropdown && (
               <div className="notif-drop-in absolute right-0 mt-2 w-72 sm:w-80 rounded-xl bg-[var(--surface-2)] border border-[var(--border-strong)] p-3 shadow-2xl z-50 text-xs overflow-hidden">
-                {/* subtle top glow line */}
-                <div className="absolute top-0 left-4 right-4 h-px bg-gradient-to-r from-transparent via-amber-400/50 to-transparent" />
+                {/* subtle top hairline */}
+                <div className="absolute top-0 left-4 right-4 h-px bg-white/[0.06]" />
 
                 <div className="flex items-center justify-between pb-2 mb-2 border-b border-[var(--border)] font-semibold text-white">
                   <span className="flex items-center gap-1.5">
@@ -152,7 +164,7 @@ const Header = ({
 
                 {reminders.length === 0 ? (
                   <div className="py-6 text-center text-[var(--text-3)]">
-                    <Sparkles size={20} className="mx-auto mb-1.5 opacity-40 text-indigo-400" />
+                    <Sparkles size={20} className="mx-auto mb-1.5 opacity-40 text-emerald-400" />
                     <p className="font-medium text-xs text-[var(--text-2)]">You're all caught up!</p>
                     <p className="text-[11px] mt-0.5">No overdue or pending follow-ups.</p>
                   </div>
@@ -195,27 +207,46 @@ const Header = ({
 
           {/* Export CSV action */}
           {onExport && (
-            <button 
-              onClick={onExport} 
-              className="btn btn-ghost btn-sm text-[var(--text-2)] hover:text-white" 
-              aria-label="Export as CSV" 
+            <button
+              onClick={onExport}
+              className="btn btn-ghost btn-sm text-[var(--text-2)] hover:text-white"
+              aria-label="Export as CSV"
               title="Export all applications to CSV"
             >
-              <Download size={14} /> 
+              <Download size={14} />
               <span className="hidden sm:inline text-xs font-semibold">Export</span>
             </button>
           )}
 
           {/* Add Job CTA */}
           {onAddClick && (
-            <button 
-              onClick={onAddClick} 
-              className="btn btn-primary btn-sm shadow-md shadow-indigo-600/25"
+            <button
+              onClick={onAddClick}
+              className="btn btn-primary btn-sm"
             >
-              <Plus size={15} strokeWidth={2.5} /> 
+              <Plus size={15} strokeWidth={2.5} />
               <span className="font-semibold text-xs">Add Job</span>
             </button>
           )}
+
+          {/* User Avatar -> Settings */}
+          <button
+            type="button"
+            onClick={() => navigate("/settings")}
+            title={user?.name || "Profile Settings"}
+            aria-label="Open profile settings"
+            className="hidden md:flex h-8 w-8 rounded-full items-center justify-center text-xs font-semibold bg-emerald-500/10 text-emerald-300 border border-emerald-500/25 overflow-hidden cursor-pointer hover:border-emerald-400/50 transition-colors shrink-0"
+          >
+            {user?.profileImageUrl ? (
+              <img
+                src={user.profileImageUrl}
+                alt={user?.name || "User"}
+                className="h-full w-full object-cover"
+              />
+            ) : (
+              initials
+            )}
+          </button>
         </div>
       </header>
 

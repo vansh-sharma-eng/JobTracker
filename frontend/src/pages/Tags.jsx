@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useState } from "react";
 import toast from "react-hot-toast";
-import { Trash2, Plus, Check, Tag as TagIcon, Sparkles } from "lucide-react";
+import { Trash2, Plus, Check, Tag as TagIcon } from "lucide-react";
 import Header from "../components/Header";
 import { fetchTags, createTag, updateTag, deleteTag } from "../api/tags";
 
-const PALETTE = ["#8763ff", "#60a5fa", "#34d399", "#fbbf24", "#f87171", "#f472b6", "#a3a3a3"];
+const PALETTE = ["#34d399", "#60a5fa", "#fbbf24", "#f87171", "#a78bfa", "#f472b6", "#9ca3af"];
 
 export default function Tags() {
   const [tags, setTags] = useState([]);
@@ -63,16 +63,15 @@ export default function Tags() {
   return (
     <>
       <Header
-        title="Tag & Label Taxonomy"
-        subtitle="Organize applications with custom colored markers, tiers, and referral tags"
+        title="Tags"
+        subtitle="Create custom labels to group and filter your applications"
       />
 
       <main className="flex-1 p-4 sm:p-6 lg:p-8 space-y-6 max-w-4xl mx-auto w-full">
-        {/* Create Tag Card */}
         <section className="card p-5 sm:p-6 bg-[var(--surface)] border-[var(--border)] shadow-xl">
           <div className="flex items-center gap-2 pb-3 mb-4 border-b border-[var(--border)]">
-            <TagIcon size={18} className="text-indigo-400" />
-            <h2 className="card-title text-base">Create New Label</h2>
+            <TagIcon size={16} className="text-emerald-400" />
+            <h2 className="card-title text-sm font-semibold">New tag</h2>
           </div>
 
           <form onSubmit={handleCreate} className="space-y-4">
@@ -91,18 +90,18 @@ export default function Tags() {
                 <TagIcon size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--text-3)]" />
               </div>
 
-              <button 
-                type="submit" 
-                className="btn btn-primary sm:w-auto h-10 px-5 text-xs font-bold shadow-md shadow-indigo-500/25 shrink-0"
+              <button
+                type="submit"
+                className="btn btn-primary sm:w-auto h-10 px-5 text-xs font-semibold shrink-0"
               >
-                <Plus size={15} /> Add Label
+                <Plus size={15} /> Add tag
               </button>
             </div>
 
             {/* Color Palette Selector */}
             <div className="flex flex-wrap items-center gap-2 pt-1">
-              <span className="caption text-xs font-semibold text-[var(--text-2)] mr-1">
-                Badge Accent:
+              <span className="text-xs font-medium text-[var(--text-2)] mr-1">
+                Color:
               </span>
               <div className="flex items-center gap-2" role="radiogroup" aria-label="Tag colour">
                 {PALETTE.map((c) => (
@@ -130,11 +129,11 @@ export default function Tags() {
 
         {/* Existing Tags Directory */}
         <section className="card overflow-hidden bg-[var(--surface)] border-[var(--border)] shadow-xl" aria-label="Current tags">
-          <div className="p-4 sm:p-5 border-b border-[var(--border)] bg-[#10121b] flex items-center justify-between">
-            <h3 className="font-bold text-xs uppercase tracking-wider text-white">
-              Active Taxonomy Labels ({tags.length})
+          <div className="p-4 sm:p-5 border-b border-[var(--border)] bg-[var(--sidebar)] flex items-center justify-between">
+            <h3 className="font-semibold text-sm text-white">
+              Saved tags ({tags.length})
             </h3>
-            <span className="caption text-[11px] text-[var(--text-3)]">Click dot to adjust color</span>
+            <span className="text-xs text-[var(--text-3)]">Click a dot to change color</span>
           </div>
 
           <div className="divide-y divide-[var(--border)]">
@@ -154,21 +153,21 @@ export default function Tags() {
               </div>
             ) : (
               tags.map((t) => (
-                <div 
-                  key={t.id} 
+                <div
+                  key={t.id}
                   className="flex items-center justify-between gap-3 p-4 hover:bg-white/[0.02] transition-colors"
                 >
                   <div className="flex items-center gap-3 min-w-0">
-                    <span 
-                      className="h-3 w-3 rounded-full shrink-0 shadow-sm" 
-                      style={{ background: t.color, boxShadow: `0 0 10px ${t.color}60` }} 
+                    <span
+                      className="h-3 w-3 rounded-full shrink-0 shadow-sm"
+                      style={{ background: t.color, boxShadow: `0 0 10px ${t.color}60` }}
                     />
-                    <span 
+                    <span
                       className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold border"
-                      style={{ 
-                        borderColor: `${t.color}40`, 
-                        color: t.color, 
-                        background: `${t.color}15` 
+                      style={{
+                        borderColor: `${t.color}40`,
+                        color: t.color,
+                        background: `${t.color}15`
                       }}
                     >
                       <TagIcon size={11} /> {t.name}

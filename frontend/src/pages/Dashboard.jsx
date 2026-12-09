@@ -147,8 +147,8 @@ const Dashboard = () => {
         search={search}
         onSearchChange={setSearch}
         onExport={handleExport}
-        title="Application Command Center"
-        subtitle="Live pipeline tracking, status transitions, and follow-up milestones"
+        title="Applications"
+        subtitle="Your saved and active job applications"
         onSyncSuccess={() => {
           loadJobs();
           loadStats();
@@ -169,8 +169,8 @@ const Dashboard = () => {
 
         {/* Applications Directory & Pipeline List */}
         <section className="card overflow-hidden border-[var(--border)] shadow-xl" aria-label="Job Applications List">
-          {/* Card Filter Bar Header (Cleaned up, redundant title removed, matching Login Electric Indigo theme) */}
-          <div className="p-3.5 sm:p-4 flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-[var(--border)] bg-[#10121b]/90 backdrop-blur-md">
+          {/* Card Filter Bar Header */}
+          <div className="p-3.5 sm:p-4 flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-[var(--border)] bg-[var(--surface)]">
             {/* Search Input */}
             <label className="search w-full md:max-w-xs">
               <Search size={15} aria-hidden="true" className="text-[var(--text-3)]" />
@@ -207,7 +207,7 @@ const Dashboard = () => {
           {/* Pagination Controller */}
           {totalPages > 1 && (
             <nav 
-              className="flex items-center justify-between gap-3 px-5 py-3.5 border-t border-[var(--border)] bg-[#0b1017]"
+              className="flex items-center justify-between gap-3 px-5 py-3.5 border-t border-[var(--border)] bg-[var(--sidebar)]"
               aria-label="Application List Pagination"
             >
               <span className="caption text-xs font-medium text-[var(--text-2)]">

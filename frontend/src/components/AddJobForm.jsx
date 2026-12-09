@@ -10,7 +10,7 @@ import {
   Briefcase, 
   Calendar, 
   MapPin, 
-  DollarSign, 
+  IndianRupee, 
   Globe, 
   Tag as TagIcon, 
   FileText,
@@ -227,20 +227,20 @@ export default function AddJobModal({ onClose, onSave, job }) {
     >
       <form
         onSubmit={handleSubmit}
-        className="card modal-in flex flex-col w-full max-w-lg max-h-[calc(100dvh-2rem)] sm:max-h-[calc(100dvh-4rem)] overflow-hidden bg-[#0e141d] border-[var(--border-strong)] shadow-2xl"
+        className="card modal-in flex flex-col w-full max-w-lg max-h-[calc(100dvh-2rem)] sm:max-h-[calc(100dvh-4rem)] overflow-hidden bg-[var(--surface)] border-[var(--border-strong)] shadow-2xl"
       >
         {/* Header */}
-        <div className="flex items-center justify-between px-6 py-4.5 border-b border-[var(--border)] bg-[#121924]">
+        <div className="flex items-center justify-between px-6 py-4.5 border-b border-[var(--border)] bg-[var(--sidebar)]">
           <div className="flex items-center gap-2.5">
-            <div className="h-8 w-8 rounded-lg bg-[#6366f1]/15 border border-[#6366f1]/30 flex items-center justify-center text-[#818cf8]">
+            <div className="h-8 w-8 rounded-lg bg-emerald-500/10 border border-emerald-500/25 flex items-center justify-center text-emerald-400">
               <Briefcase size={16} />
             </div>
             <div>
-              <h2 className="text-base font-bold text-white leading-tight">
-                {isEditing ? "Update Job Application" : "Record New Job Application"}
+              <h2 className="text-base font-semibold text-[#f4f5f7] leading-tight">
+                {isEditing ? "Edit application" : "Add application"}
               </h2>
-              <p className="caption text-[11px] text-[var(--text-3)]">
-                {isEditing ? `Editing ID: #${job.id}` : "Track details, timelines, and interview prep"}
+              <p className="text-xs text-[var(--text-3)]">
+                {isEditing ? `Application #${job.id}` : "Save role details, dates, and notes"}
               </p>
             </div>
           </div>
@@ -259,7 +259,7 @@ export default function AddJobModal({ onClose, onSave, job }) {
           {/* Company Name */}
           <div>
             <label className="label text-xs flex items-center gap-1.5" htmlFor="companyName">
-              <Building2 size={13} className="text-[#818cf8]" />
+              <Building2 size={13} className="text-emerald-400" />
               Company Name <span className="text-red-400">*</span>
             </label>
             <input
@@ -278,7 +278,7 @@ export default function AddJobModal({ onClose, onSave, job }) {
           {/* Job Role */}
           <div>
             <label className="label text-xs flex items-center gap-1.5" htmlFor="role">
-              <Briefcase size={13} className="text-[#818cf8]" />
+              <Briefcase size={13} className="text-emerald-400" />
               Role / Position <span className="text-red-400">*</span>
             </label>
             <input
@@ -297,7 +297,7 @@ export default function AddJobModal({ onClose, onSave, job }) {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <span className="label text-xs flex items-center gap-1.5" id="loc-label">
-                <MapPin size={13} className="text-[#818cf8]" />
+                <MapPin size={13} className="text-emerald-400" />
                 Work Location
               </span>
               <div className="seg w-full" role="radiogroup" aria-labelledby="loc-label">
@@ -307,9 +307,10 @@ export default function AddJobModal({ onClose, onSave, job }) {
                     type="button"
                     role="radio"
                     aria-checked={form.locationType === l.value}
-                    aria-selected={form.locationType === l.value}
                     onClick={() => set("locationType", l.value)}
-                    className="flex-1 justify-center !py-1.5 !text-xs font-semibold"
+                    className={`flex-1 justify-center !py-1.5 !text-xs font-semibold ${
+                      form.locationType === l.value ? "active" : ""
+                    }`}
                   >
                     {l.label}
                   </button>
@@ -319,7 +320,7 @@ export default function AddJobModal({ onClose, onSave, job }) {
 
             <div>
               <label className="label text-xs flex items-center gap-1.5" htmlFor="appliedDate">
-                <Calendar size={13} className="text-[#818cf8]" />
+                <Calendar size={13} className="text-emerald-400" />
                 Applied On <span className="text-red-400">*</span>
               </label>
               <input
@@ -341,13 +342,13 @@ export default function AddJobModal({ onClose, onSave, job }) {
               type="button"
               onClick={() => setShowMore((v) => !v)}
               aria-expanded={showMore}
-              className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#818cf8] hover:underline py-1"
+              className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-400 hover:underline py-1"
             >
               <ChevronDown 
                 size={14} 
                 className={`transition-transform duration-200 ${showMore ? "rotate-180" : ""}`} 
               />
-              {showMore ? "Hide additional details" : "Add more details (Salary, Status, Source, Files...)"}
+              {showMore ? "Hide extra fields" : "More details (salary, status, notes, files)"}
             </button>
           </div>
 
@@ -374,14 +375,14 @@ export default function AddJobModal({ onClose, onSave, job }) {
 
                 <div>
                   <label className="label text-xs flex items-center gap-1" htmlFor="salary">
-                    <DollarSign size={13} className="text-[#818cf8]" /> Compensation / Salary
+                    <IndianRupee size={13} className="text-emerald-400" /> Salary (₹)
                   </label>
                   <input 
                     id="salary" 
                     name="salary" 
                     value={form.salary} 
                     onChange={handleChange} 
-                    placeholder="e.g. 24 LPA or $140,000" 
+                    placeholder="e.g. 18 LPA or ₹15,00,000" 
                     className="input text-xs" 
                   />
                 </div>
@@ -445,7 +446,7 @@ export default function AddJobModal({ onClose, onSave, job }) {
 
               <div>
                 <label className="label text-xs flex items-center gap-1" htmlFor="tags">
-                  <TagIcon size={13} className="text-[#818cf8]" /> Tags (comma-separated)
+                  <TagIcon size={13} className="text-emerald-400" /> Tags (comma-separated)
                 </label>
                 <input 
                   id="tags" 
@@ -459,7 +460,7 @@ export default function AddJobModal({ onClose, onSave, job }) {
 
               <div>
                 <label className="label text-xs flex items-center gap-1" htmlFor="notes">
-                  <FileText size={13} className="text-[#818cf8]" /> Personal Notes & Interview Context
+                  <FileText size={13} className="text-emerald-400" /> Notes
                 </label>
                 <textarea
                   id="notes"
@@ -492,7 +493,7 @@ export default function AddJobModal({ onClose, onSave, job }) {
                           <button
                             type="button"
                             onClick={() => handleDownloadAttachment(a)}
-                            className="flex items-center gap-2 truncate text-left text-[#c7d2fe] hover:underline font-medium"
+                            className="flex items-center gap-2 truncate text-left text-emerald-300 hover:underline font-medium"
                           >
                             <Paperclip size={13} /> {a.fileName}
                           </button>
@@ -513,7 +514,7 @@ export default function AddJobModal({ onClose, onSave, job }) {
                     onDragOver={onDragOver}
                     onDragLeave={onDragLeave}
                     onDrop={onDrop}
-                    className="flex flex-col items-center justify-center gap-1 rounded-xl px-4 py-5 text-center cursor-pointer transition-all border-dashed border-2 hover:border-[#6366f1]"
+                    className="flex flex-col items-center justify-center gap-1 rounded-xl px-4 py-5 text-center cursor-pointer transition-all border-dashed border-2 hover:border-emerald-400"
                     style={{
                       borderColor: dragging ? "var(--accent)" : "var(--border-strong)",
                       background: dragging ? "var(--accent-soft)" : "rgba(255, 255, 255, 0.02)",
@@ -522,7 +523,7 @@ export default function AddJobModal({ onClose, onSave, job }) {
                     {uploading ? (
                       <span className="spinner" aria-hidden="true" />
                     ) : (
-                      <UploadCloud size={22} className="text-[#818cf8]" aria-hidden="true" />
+                      <UploadCloud size={22} className="text-emerald-400" aria-hidden="true" />
                     )}
                     <span className="text-xs font-semibold text-white">
                       {uploading ? "Uploading attachment..." : dragging ? "Drop files to attach" : "Click to browse or drag & drop"}
@@ -539,14 +540,14 @@ export default function AddJobModal({ onClose, onSave, job }) {
         </div>
 
         {/* Modal Sticky Footer */}
-        <div className="flex items-center justify-end gap-2.5 px-6 py-4 border-t border-[var(--border)] bg-[#121924]">
+        <div className="flex items-center justify-end gap-2.5 px-6 py-4 border-t border-[var(--border)] bg-[var(--sidebar)]">
           <button type="button" onClick={onClose} className="btn btn-ghost btn-sm">
             Cancel
           </button>
           <button 
             type="submit" 
             disabled={saving} 
-            className="btn btn-primary btn-sm shadow-md shadow-[#6366f1]/25 px-5"
+            className="btn btn-primary btn-sm px-5"
           >
             {saving && <span className="spinner" aria-hidden="true" />}
             {saving ? "Saving..." : isEditing ? "Update Application" : "Save Application"}

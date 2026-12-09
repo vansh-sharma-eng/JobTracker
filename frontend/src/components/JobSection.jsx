@@ -43,7 +43,7 @@ const StatusSelect = ({ job, onStatusChange }) => (
       className={`badge badge-${job.status.toLowerCase()} appearance-none cursor-pointer pr-6 py-1 outline-none text-xs font-bold transition-all shadow-sm hover:brightness-110`}
     >
       {STATUS_OPTIONS.map((s) => (
-        <option key={s} value={s} style={{ background: "#131b26", color: "#f0f6f5" }}>
+        <option key={s} value={s} style={{ background: "#181c25", color: "#f4f5f7" }}>
           {label(s)}
         </option>
       ))}
@@ -55,7 +55,7 @@ const StatusSelect = ({ job, onStatusChange }) => (
 const Company = ({ job }) => (
   <div className="flex items-center gap-3 min-w-0">
     <div 
-      className="h-9 w-9 rounded-xl flex items-center justify-center font-bold text-xs shrink-0 text-indigo-300 shadow-sm border border-indigo-500/20 bg-indigo-500/10"
+      className="h-9 w-9 rounded-lg flex items-center justify-center font-semibold text-xs shrink-0 text-[#e5e7eb] border border-white/[0.1] bg-white/[0.04]"
     >
       {job.companyName?.charAt(0).toUpperCase() || "J"}
     </div>
@@ -70,7 +70,7 @@ const Company = ({ job }) => (
             target="_blank" 
             rel="noreferrer" 
             aria-label={`Open ${job.companyName} listing in new tab`}
-            className="text-[var(--text-3)] hover:text-[#818cf8] shrink-0 transition-colors"
+            className="text-[var(--text-3)] hover:text-emerald-300 shrink-0 transition-colors"
           >
             <ExternalLink size={12} />
           </a>
@@ -114,7 +114,7 @@ const Actions = ({ job, onEdit, onDelete }) => (
     {job.status === "INTERVIEW" && (
       <button
         type="button"
-        className="btn btn-ghost btn-icon btn-sm text-[#818cf8] hover:!bg-[#6366f1]/20 hover:!text-white"
+        className="btn btn-ghost btn-icon btn-sm text-emerald-300 hover:!bg-emerald-500/15 hover:!text-emerald-200"
         onClick={() => handleCalendarSync(job.id)}
         aria-label="Sync interview with Google Calendar"
         title="Add to Google Calendar"
@@ -157,15 +157,15 @@ const JobSection = ({ jobs = [], onEdit, onDelete, onStatusChange, loading, onAd
   if (jobs.length === 0) {
     return (
       <div className="text-center py-16 px-6">
-        <div className="mx-auto h-14 w-14 rounded-2xl flex items-center justify-center mb-4 bg-[var(--surface-3)] border border-[var(--border)] text-[var(--text-2)] shadow-inner">
-          <Briefcase size={24} className="text-[#818cf8]" />
+        <div className="mx-auto h-14 w-14 rounded-2xl flex items-center justify-center mb-4 bg-[var(--surface-2)] border border-[var(--border)] text-[var(--text-2)]">
+          <Briefcase size={24} className="text-emerald-400" />
         </div>
-        <h3 className="font-bold text-base text-white">No applications match your filter</h3>
+        <h3 className="font-semibold text-base text-white">No matching applications</h3>
         <p className="caption text-xs mt-1 mb-5 max-w-sm mx-auto text-[var(--text-3)]">
           Add a new application or clear your active search query and status filters.
         </p>
         {onAdd && (
-          <button className="btn btn-primary btn-sm shadow-lg shadow-[#6366f1]/25" onClick={onAdd}>
+          <button className="btn btn-primary btn-sm" onClick={onAdd}>
             Add First Application
           </button>
         )}
@@ -182,9 +182,9 @@ const JobSection = ({ jobs = [], onEdit, onDelete, onStatusChange, loading, onAd
             <tr>
               <th className="w-[35%]">Company & Role</th>
               <th className="w-[18%]">Status</th>
-              <th className="w-[12%]">Work Mode</th>
-              <th className="w-[15%]">Timeline</th>
-              <th className="w-[10%]">Compensation</th>
+              <th className="w-[12%]">Work mode</th>
+              <th className="w-[15%]">Applied</th>
+              <th className="w-[10%]">Salary</th>
               <th className="w-[10%] text-right pr-4"><span className="sr-only">Actions</span></th>
             </tr>
           </thead>
@@ -214,7 +214,7 @@ const JobSection = ({ jobs = [], onEdit, onDelete, onStatusChange, loading, onAd
                     <CalendarDays size={13} className="text-[var(--text-3)]" />
                     <span>{job.appliedDate}</span>
                     {job.attachments?.length > 0 && (
-                      <span className="inline-flex items-center gap-0.5 text-[10px] font-bold px-1.5 py-0.2 rounded bg-[#6366f1]/15 text-[#c7d2fe] border border-[#6366f1]/30">
+                      <span className="inline-flex items-center gap-0.5 font-mono-human text-[10px] font-medium px-1.5 py-0.5 rounded bg-white/[0.05] text-[#d1d5db] border border-white/10">
                         <Paperclip size={10} /> {job.attachments.length}
                       </span>
                     )}
@@ -245,7 +245,7 @@ const JobSection = ({ jobs = [], onEdit, onDelete, onStatusChange, loading, onAd
 
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[11px] text-[var(--text-2)]">
               <span className="inline-flex items-center gap-1 capitalize px-2 py-0.5 rounded bg-white/[0.04]">
-                <MapPin size={11} className="text-[#818cf8]" />
+                <MapPin size={11} className="text-emerald-400" />
                 {job.locationType?.toLowerCase()}
               </span>
               <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-white/[0.04]">

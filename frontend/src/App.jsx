@@ -1,10 +1,14 @@
 import { lazy, Suspense } from "react";
 import { Routes, Route, Navigate } from "react-router-dom";
 import { AuthProvider } from "./context/AuthContext";
+import { ThemeProvider } from "./context/ThemeContext";
+import { useAuth } from "./context/useAuth";
 import ProtectedRoute from "./components/ProtectedRoute";
 import Layout from "./components/Layout";
+import PageSkeleton from "./components/PageSkeleton";
 
 // Lazy-loaded page components for better performance
+const Welcome = lazy(() => import("./pages/Welcome"));
 const Login = lazy(() => import("./pages/Login"));
 const Register = lazy(() => import("./pages/Register"));
 const Dashboard = lazy(() => import("./pages/Dashboard"));
@@ -12,22 +16,33 @@ const Kanban = lazy(() => import("./pages/Kanban"));
 const Analytics = lazy(() => import("./pages/Analytics"));
 const AiSuite = lazy(() => import("./pages/AiSuite"));
 const Tags = lazy(() => import("./pages/Tags"));
+const Settings = lazy(() => import("./pages/Settings"));
 
-// Fallback spinner while loading pages
-const PageLoader = () => (
-  <div className="min-h-[50vh] flex items-center justify-center">
-    <div className="w-8 h-8 border-2 border-[var(--accent)] border-t-transparent rounded-full animate-spin" />
-  </div>
+const withSkeleton = (node, variant) => (
+  <Suspense fallback={<PageSkeleton variant={variant} />}>{node}</Suspense>
 );
+
+const HomeGate = () => {
+  const { isAuthenticated } = useAuth();
+  if (!isAuthenticated) {
+    return withSkeleton(<Welcome />, "welcome");
+  }
+  return <Layout />;
+};
 
 const App = () => {
   return (
-    <AuthProvider>
-      <Suspense fallback={<PageLoader />}>
+    <ThemeProvider>
+      <AuthProvider>
         <Routes>
           {/* Public authentication routes */}
-          <Route path="/login" element={<Login />} />
-          <Route path="/register" element={<Register />} />
+          <Route path="/login" element={withSkeleton(<Login />, "auth")} />
+          <Route path="/register" element={withSkeleton(<Register />, "auth")} />
+
+          {/* Home: Welcome page before login, Dashboard inside Layout after login */}
+          <Route element={<HomeGate />}>
+            <Route path="/" element={withSkeleton(<Dashboard />, "dashboard")} />
+          </Route>
 
           {/* Protected app routes requiring user login */}
           <Route
@@ -37,18 +52,18 @@ const App = () => {
               </ProtectedRoute>
             }
           >
-            <Route path="/" element={<Dashboard />} />
-            <Route path="/kanban" element={<Kanban />} />
-            <Route path="/ai-suite" element={<AiSuite />} />
-            <Route path="/analytics" element={<Analytics />} />
-            <Route path="/tags" element={<Tags />} />
+            <Route path="/kanban" element={withSkeleton(<Kanban />, "kanban")} />
+            <Route path="/ai-suite" element={withSkeleton(<AiSuite />, "ai")} />
+            <Route path="/analytics" element={withSkeleton(<Analytics />, "analytics")} />
+            <Route path="/tags" element={withSkeleton(<Tags />, "tags")} />
+            <Route path="/settings" element={withSkeleton(<Settings />, "settings")} />
           </Route>
 
           {/* Fallback route */}
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
-      </Suspense>
-    </AuthProvider>
+      </AuthProvider>
+    </ThemeProvider>
   );
 };
 

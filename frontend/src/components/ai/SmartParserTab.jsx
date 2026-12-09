@@ -3,7 +3,7 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import toast from "react-hot-toast";
 import { notifyAiSource } from "../../utils/aiHelpers";
-import { Wand2, PlusCircle, Building2, Briefcase, DollarSign, Globe, Check } from "lucide-react";
+import { Wand2, PlusCircle, Check } from "lucide-react";
 import { extractJob } from "../../api/ai";
 import { createJob } from "../../api/jobs";
 
@@ -63,8 +63,8 @@ export default function SmartParserTab() {
       <div className="lg:col-span-5 space-y-4">
         <form onSubmit={handleExtractJob} className="card p-5 space-y-4 bg-[var(--surface)] border-[var(--border)] shadow-xl">
           <div className="flex items-center gap-2 pb-2 border-b border-[var(--border)]">
-            <Wand2 size={16} className="text-indigo-400" />
-            <h3 className="font-bold text-sm text-white">1-Click Job Parser</h3>
+            <Wand2 size={16} className="text-emerald-400" />
+            <h3 className="font-semibold text-sm text-white">Job parser</h3>
           </div>
 
           <p className="caption text-xs text-[var(--text-3)] leading-relaxed">
@@ -83,7 +83,7 @@ export default function SmartParserTab() {
           <button
             type="submit"
             disabled={parseLoading}
-            className="btn btn-primary w-full !h-11 text-xs font-bold shadow-lg shadow-indigo-500/25"
+            className="btn btn-primary w-full !h-11 text-xs font-semibold"
           >
             {parseLoading ? (
               <span className="inline-flex items-center gap-2">
@@ -91,7 +91,7 @@ export default function SmartParserTab() {
               </span>
             ) : (
               <span className="inline-flex items-center gap-2">
-                <Wand2 size={15} /> Extract Job Details
+                <Wand2 size={15} /> Extract details
               </span>
             )}
           </button>
@@ -179,7 +179,7 @@ export default function SmartParserTab() {
                 type="button"
                 onClick={handleSaveParsedJob}
                 disabled={savingJob}
-                className="btn btn-primary w-full !h-11 text-xs font-bold shadow-lg shadow-indigo-500/25"
+                className="btn btn-primary w-full !h-11 text-xs font-semibold"
               >
                 {savingJob ? (
                   <span className="inline-flex items-center gap-2">
@@ -187,7 +187,7 @@ export default function SmartParserTab() {
                   </span>
                 ) : (
                   <span className="inline-flex items-center gap-2">
-                    <PlusCircle size={15} /> Save Directly to Applications Board
+                    <PlusCircle size={15} /> Save to applications
                   </span>
                 )}
               </button>
@@ -195,12 +195,12 @@ export default function SmartParserTab() {
           </div>
         ) : (
           <div className="card p-12 text-center text-[var(--text-3)] space-y-3 border-dashed">
-            <div className="h-12 w-12 rounded-2xl bg-indigo-500/10 text-indigo-400 flex items-center justify-center mx-auto">
+            <div className="h-12 w-12 rounded-2xl bg-emerald-500/10 text-emerald-400 flex items-center justify-center mx-auto">
               <Wand2 size={24} />
             </div>
-            <h3 className="font-bold text-sm text-white">No Job Extracted Yet</h3>
-            <p className="caption max-w-sm mx-auto text-xs text-[var(--text-2)]">
-              Paste recruiter messages or job descriptions on the left to extract clean company and role data in one click.
+            <h3 className="font-semibold text-sm text-white">No job parsed yet</h3>
+            <p className="caption max-w-sm mx-auto text-[13px] text-[var(--text-2)]">
+              Paste a job posting or recruiter message on the left to extract the company, role, and skills.
             </p>
           </div>
         )}

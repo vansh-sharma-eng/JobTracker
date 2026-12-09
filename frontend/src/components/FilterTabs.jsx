@@ -12,7 +12,7 @@ const FilterTabs = ({ counts = {}, activeStatus, onSelect }) => {
 
   return (
     <div
-      className="seg w-full sm:w-auto overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden p-1 bg-[#10121b] border border-[var(--border)] rounded-xl"
+      className="seg w-full sm:w-auto overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden p-1 bg-[var(--sidebar)] border border-[var(--border)] rounded-xl"
       role="tablist"
       aria-label="Filter by status"
     >
@@ -25,18 +25,18 @@ const FilterTabs = ({ counts = {}, activeStatus, onSelect }) => {
             type="button"
             aria-selected={isSelected}
             onClick={() => onSelect(tab.key)}
-            className={`flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
+            className={`flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-all ${
               isSelected
-                ? "bg-[var(--surface-3)] text-white shadow-sm border border-indigo-500/35"
+                ? "bg-[var(--surface-3)] text-white shadow-sm border border-white/15"
                 : "text-[var(--text-2)] hover:text-white hover:bg-white/[0.03]"
             }`}
           >
             <span>{tab.label}</span>
             <span
-              className={`text-[10px] font-bold px-1.5 py-0.2 rounded-full transition-colors ${
+              className={`font-mono-human text-[11px] font-medium px-1.5 py-0.5 rounded-full transition-colors tabular-nums ${
                 isSelected
-                  ? "bg-indigo-600 text-white shadow-sm shadow-indigo-600/30"
-                  : "bg-white/[0.08] text-[var(--text-3)]"
+                  ? "bg-emerald-500/20 text-emerald-300"
+                  : "bg-white/[0.06] text-[var(--text-3)]"
               }`}
             >
               {countFor(tab.key)}

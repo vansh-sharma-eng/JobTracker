@@ -1,7 +1,7 @@
 import usePersistentState from "../../utils/usePersistentState";
 import { useState } from "react";
 import toast from "react-hot-toast";
-import { Sparkles, FileText, CheckCircle2, AlertTriangle, Copy, ArrowRight } from "lucide-react";
+import { Sparkles, FileText, CheckCircle2, AlertTriangle } from "lucide-react";
 import { matchResume } from "../../api/ai";
 import { copyToClipboard, notifyAiSource } from "../../utils/aiHelpers";
 
@@ -35,8 +35,8 @@ export default function ResumeMatcherTab() {
         <div className="card p-5 space-y-4 bg-[var(--surface)] border-[var(--border)] shadow-xl">
           <div>
             <div className="flex items-center justify-between mb-2">
-              <label className="label text-xs font-bold flex items-center gap-1.5 text-indigo-300">
-                <Sparkles size={14} className="text-indigo-400" /> Target Job Description
+              <label className="label text-[13px] font-medium flex items-center gap-1.5 text-sky-300">
+                <Sparkles size={14} className="text-sky-400" /> Job description
               </label>
               <span className="caption text-[11px] text-[var(--text-3)]">Paste requirements</span>
             </div>
@@ -51,8 +51,8 @@ export default function ResumeMatcherTab() {
 
           <div>
             <div className="flex items-center justify-between mb-2">
-              <label className="label text-xs font-bold flex items-center gap-1.5 text-emerald-300">
-                <FileText size={14} className="text-emerald-400" /> Your Resume Content
+              <label className="label text-[13px] font-medium flex items-center gap-1.5 text-emerald-300">
+                <FileText size={14} className="text-emerald-400" /> Your resume
               </label>
               <span className="caption text-[11px] text-[var(--text-3)]">Markdown or plain text</span>
             </div>
@@ -68,7 +68,7 @@ export default function ResumeMatcherTab() {
           <button
             onClick={handleMatchResume}
             disabled={matchLoading}
-            className="btn btn-primary w-full !h-11 text-xs font-bold shadow-lg shadow-indigo-500/25"
+            className="btn btn-primary w-full !h-11 text-xs font-semibold"
           >
             {matchLoading ? (
               <span className="inline-flex items-center gap-2">
@@ -76,7 +76,7 @@ export default function ResumeMatcherTab() {
               </span>
             ) : (
               <span className="inline-flex items-center gap-2">
-                <Sparkles size={15} /> Run AI Resume Match Analysis
+                <Sparkles size={15} /> Check resume match
               </span>
             )}
           </button>
@@ -88,13 +88,13 @@ export default function ResumeMatcherTab() {
         {matchResult ? (
           <div className="card p-6 space-y-5 modal-in bg-[var(--surface)] border-[var(--border)] shadow-xl">
             {/* Score Banner */}
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 rounded-2xl bg-gradient-to-r from-indigo-950/50 via-purple-950/30 to-black/50 border border-indigo-500/30">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 rounded-xl bg-[var(--sidebar)] border border-emerald-500/25">
               <div>
-                <p className="caption uppercase tracking-wider text-[11px] text-indigo-400 font-bold">
-                  Overall ATS Match Rating
+                <p className="text-xs text-emerald-400 font-medium">
+                  Resume match
                 </p>
                 <div className="flex items-baseline gap-2 mt-1">
-                  <span className="text-4xl font-black text-white">
+                  <span className="text-3xl font-semibold text-white tabular-nums">
                     {matchResult.matchScore}%
                   </span>
                   <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
@@ -169,12 +169,12 @@ export default function ResumeMatcherTab() {
           </div>
         ) : (
           <div className="card p-12 text-center text-[var(--text-3)] space-y-3 border-dashed">
-            <div className="h-12 w-12 rounded-2xl bg-indigo-500/10 text-indigo-400 flex items-center justify-center mx-auto">
+            <div className="h-12 w-12 rounded-2xl bg-emerald-500/10 text-emerald-400 flex items-center justify-center mx-auto">
               <Sparkles size={24} />
             </div>
-            <h3 className="font-bold text-sm text-white">No Analysis Executed Yet</h3>
-            <p className="caption max-w-sm mx-auto text-xs text-[var(--text-2)]">
-              Paste your target job posting and current resume text on the left, then click analyze to generate ATS scores and missing skills.
+            <h3 className="font-semibold text-sm text-white">No check run yet</h3>
+            <p className="caption max-w-sm mx-auto text-[13px] text-[var(--text-2)]">
+              Paste the job description and your resume on the left to see keyword matches and gaps.
             </p>
           </div>
         )}

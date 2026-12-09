@@ -2,7 +2,7 @@ import usePersistentState from "../../utils/usePersistentState";
 import { useState } from "react";
 import toast from "react-hot-toast";
 import { notifyAiSource } from "../../utils/aiHelpers";
-import { HelpCircle, Layers, Sparkles, MessageCircleQuestion, Lightbulb, Check } from "lucide-react";
+import { HelpCircle, Layers, Sparkles, MessageCircleQuestion, Lightbulb } from "lucide-react";
 import { generateInterviewQuestions } from "../../api/ai";
 
 export default function InterviewPrepTab() {
@@ -36,7 +36,7 @@ export default function InterviewPrepTab() {
       <form onSubmit={handleGenerateQuestions} className="card p-5 space-y-4 bg-[var(--surface)] border-[var(--border)] shadow-xl">
         <div className="flex items-center gap-2 pb-2 border-b border-[var(--border)]">
           <HelpCircle size={16} className="text-amber-400" />
-          <h3 className="font-bold text-sm text-white">Interview Simulation Parameters</h3>
+          <h3 className="font-semibold text-sm text-white">Interview prep details</h3>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -77,7 +77,7 @@ export default function InterviewPrepTab() {
         <button
           type="submit"
           disabled={prepLoading}
-          className="btn btn-primary w-full !h-11 text-xs font-bold shadow-lg shadow-indigo-500/25"
+          className="btn btn-primary w-full !h-11 text-xs font-semibold"
         >
           {prepLoading ? (
             <span className="inline-flex items-center gap-2">
@@ -85,7 +85,7 @@ export default function InterviewPrepTab() {
             </span>
           ) : (
             <span className="inline-flex items-center gap-2">
-              <Sparkles size={15} /> Generate Tailored Interview Simulation
+              <Sparkles size={15} /> Generate practice questions
             </span>
           )}
         </button>
@@ -96,7 +96,7 @@ export default function InterviewPrepTab() {
         <div className="space-y-6 modal-in">
           {/* Technical Questions */}
           <div className="card p-6 space-y-4 bg-[var(--surface)] border-[var(--border)] shadow-xl">
-            <h3 className="font-bold text-sm flex items-center gap-2 text-indigo-400">
+            <h3 className="font-bold text-sm flex items-center gap-2 text-sky-400">
               <Layers size={18} /> Technical & Architecture Scenarios
             </h3>
 
@@ -104,7 +104,7 @@ export default function InterviewPrepTab() {
               {prepResult.technicalQuestions?.map((q, i) => (
                 <div key={i} className="p-4 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] space-y-2.5">
                   <p className="font-bold text-sm text-white flex items-start gap-2">
-                    <span className="text-indigo-400 shrink-0 font-mono">Q{i + 1}.</span>
+                    <span className="text-sky-400 shrink-0 font-mono">Q{i + 1}.</span>
                     <span>{q.question}</span>
                   </p>
                   <p className="caption text-xs italic text-[var(--text-3)] pl-6">
@@ -148,8 +148,8 @@ export default function InterviewPrepTab() {
 
           {/* Questions to Ask Interviewer */}
           <div className="card p-6 space-y-3 bg-[var(--surface)] border-[var(--border)] shadow-xl">
-            <h3 className="font-bold text-sm text-emerald-400 flex items-center gap-2">
-              <MessageCircleQuestion size={18} /> High-Signal Reverse Questions to Ask the Interviewer
+            <h3 className="font-semibold text-sm text-emerald-400 flex items-center gap-2">
+              <MessageCircleQuestion size={18} /> Questions to ask the interviewer
             </h3>
             <ul className="space-y-2 text-xs text-zinc-300 pl-5 list-disc leading-relaxed">
               {prepResult.questionsToAskInterviewer?.map((q, i) => (
@@ -163,9 +163,9 @@ export default function InterviewPrepTab() {
           <div className="h-12 w-12 rounded-2xl bg-amber-500/10 text-amber-400 flex items-center justify-center mx-auto">
             <HelpCircle size={24} />
           </div>
-          <h3 className="font-bold text-sm text-white">No Interview Prep Generated Yet</h3>
-          <p className="caption max-w-sm mx-auto text-xs text-[var(--text-2)]">
-            Enter the company and job title above to generate high-yield technical and behavioral questions tailored to the position.
+          <h3 className="font-semibold text-sm text-white">No questions generated yet</h3>
+          <p className="caption max-w-sm mx-auto text-[13px] text-[var(--text-2)]">
+            Enter a company and role above to generate technical and behavioral practice questions.
           </p>
         </div>
       )}

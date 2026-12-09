@@ -1,7 +1,7 @@
 import usePersistentState from "../../utils/usePersistentState";
 import { useState } from "react";
 import toast from "react-hot-toast";
-import { Wand2, FileText, Copy, Download, Building2, Briefcase, Sparkles } from "lucide-react";
+import { Wand2, FileText, Copy, Download } from "lucide-react";
 import { generateCoverLetter } from "../../api/ai";
 import { copyToClipboard, downloadTextFile, notifyAiSource } from "../../utils/aiHelpers";
 
@@ -40,8 +40,8 @@ export default function CoverLetterTab() {
       <div className="lg:col-span-5 space-y-4">
         <form onSubmit={handleGenerateCover} className="card p-5 space-y-4 bg-[var(--surface)] border-[var(--border)] shadow-xl">
           <div className="flex items-center gap-2 pb-2 border-b border-[var(--border)]">
-            <Wand2 size={16} className="text-indigo-400" />
-            <h3 className="font-bold text-sm text-white">Cover Letter Parameters</h3>
+            <Wand2 size={16} className="text-emerald-400" />
+            <h3 className="font-semibold text-sm text-white">Cover letter details</h3>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -107,7 +107,7 @@ export default function CoverLetterTab() {
           <button
             type="submit"
             disabled={coverLoading}
-            className="btn btn-primary w-full !h-11 text-xs font-bold shadow-lg shadow-indigo-500/25"
+            className="btn btn-primary w-full !h-11 text-xs font-semibold"
           >
             {coverLoading ? (
               <span className="inline-flex items-center gap-2">
@@ -115,7 +115,7 @@ export default function CoverLetterTab() {
               </span>
             ) : (
               <span className="inline-flex items-center gap-2">
-                <Wand2 size={15} /> Generate Tailored Cover Letter
+                <Wand2 size={15} /> Draft cover letter
               </span>
             )}
           </button>
@@ -156,18 +156,18 @@ export default function CoverLetterTab() {
             </div>
 
             {/* Letter Body Preview */}
-            <div className="p-5 rounded-2xl bg-black/40 border border-white/5 font-serif text-sm leading-relaxed whitespace-pre-line text-zinc-200 selection:bg-indigo-500/30">
+            <div className="select-text p-5 rounded-xl bg-[var(--sidebar)] border border-[var(--border)] text-sm leading-relaxed whitespace-pre-line text-zinc-200 selection:bg-emerald-400/20">
               {coverResult.coverLetter}
             </div>
           </div>
         ) : (
           <div className="card p-12 text-center text-[var(--text-3)] space-y-3 border-dashed">
-            <div className="h-12 w-12 rounded-2xl bg-indigo-500/10 text-indigo-400 flex items-center justify-center mx-auto">
+            <div className="h-12 w-12 rounded-2xl bg-emerald-500/10 text-emerald-400 flex items-center justify-center mx-auto">
               <FileText size={24} />
             </div>
-            <h3 className="font-bold text-sm text-white">No Cover Letter Generated Yet</h3>
-            <p className="caption max-w-sm mx-auto text-xs text-[var(--text-2)]">
-              Specify the target company and position on the left to synthesize an authentic, non-generic pitch letter.
+            <h3 className="font-semibold text-sm text-white">No cover letter yet</h3>
+            <p className="caption max-w-sm mx-auto text-[13px] text-[var(--text-2)]">
+              Enter the company and role on the left to draft a tailored cover letter.
             </p>
           </div>
         )}

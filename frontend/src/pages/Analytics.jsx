@@ -28,22 +28,22 @@ import Header from "../components/Header";
 import { fetchAnalytics } from "../api/analytics";
 
 const STATUS_COLORS = {
-  SAVED: "#c084fc",
+  SAVED: "#94a3b8",
   APPLIED: "#38bdf8",
   INTERVIEW: "#fbbf24",
-  OFFER: "#818cf8",
+  OFFER: "#34d399",
   REJECTED: "#f87171",
 };
 
 const CustomTooltip = ({ active, payload, label }) => {
   if (active && payload && payload.length) {
     return (
-      <div className="rounded-xl p-3 bg-[#131b26]/95 border border-[var(--border-strong)] shadow-2xl backdrop-blur-md text-xs">
-        <p className="font-bold text-white mb-1">{label}</p>
+      <div className="rounded-xl p-3 bg-[var(--surface-2)] border border-[var(--border-strong)] shadow-2xl text-xs">
+        <p className="font-semibold text-white mb-1">{label}</p>
         {payload.map((entry, index) => (
-          <p key={index} className="flex items-center gap-2 font-medium" style={{ color: entry.color || "#c7d2fe" }}>
+          <p key={index} className="flex items-center gap-2 font-medium" style={{ color: entry.color || "#e5e7eb" }}>
             <span>{entry.name}:</span>
-            <span className="font-bold text-white">{entry.value}</span>
+            <span className="font-mono-human font-semibold text-white">{entry.value}</span>
           </p>
         ))}
       </div>
@@ -109,21 +109,21 @@ const Analytics = () => {
   return (
     <>
       <Header
-        title="Pipeline Intelligence & Analytics"
-        subtitle="Data-driven intelligence across your entire job hunting lifecycle"
+        title="Analytics"
+        subtitle="Overview of your applications, response rates, and sources"
       />
 
       <main className="flex-1 p-4 sm:p-6 lg:p-8 space-y-6 max-w-[1600px] w-full mx-auto">
         {/* Time Window Selector Bar */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-2xl bg-[var(--surface)] border border-[var(--border)]">
           <div className="flex items-center gap-2">
-            <Compass size={18} className="text-[#818cf8]" />
+            <Compass size={18} className="text-emerald-400" />
             <div>
-              <h2 className="text-sm font-bold text-white leading-tight">
-                Conversion Funnel & Velocity
+              <h2 className="text-sm font-semibold text-white leading-tight">
+                Pipeline overview
               </h2>
-              <p className="caption text-[11px] text-[var(--text-3)]">
-                Based on your logged applications and recruiter status changes
+              <p className="text-xs text-[var(--text-3)]">
+                Based on your logged applications and status updates
               </p>
             </div>
           </div>
@@ -145,82 +145,82 @@ const Analytics = () => {
         </div>
 
         {/* 4 KPI Metric Cards */}
-        <section aria-label="Key Performance Indicators" className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          <div className="card p-5 border-l-4 border-l-sky-400 bg-gradient-to-b from-sky-500/10 to-transparent">
+        <section aria-label="Key metrics" className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div className="card p-5 border-l-2 border-l-sky-400 bg-[var(--surface)]">
             <div className="flex items-center justify-between">
-              <span className="caption text-xs font-bold text-[var(--text-2)] uppercase tracking-wider">
-                Recruiter Response
+              <span className="text-[13px] font-medium text-[var(--text-2)]">
+                Response rate
               </span>
-              <Users size={16} className="text-sky-400" />
+              <Users size={15} className="text-sky-400" />
             </div>
-            <div className="text-2xl sm:text-3xl font-extrabold text-white mt-2">
+            <div className="text-2xl font-semibold text-white mt-2 tabular-nums">
               {data.responseRate ?? 0}%
             </div>
-            <p className="caption text-[11px] text-[var(--text-3)] mt-1">
-              Applications advancing past saved
+            <p className="text-xs text-[var(--text-3)] mt-1">
+              Moved past saved
             </p>
           </div>
 
-          <div className="card p-5 border-l-4 border-l-amber-400 bg-gradient-to-b from-amber-500/10 to-transparent">
+          <div className="card p-5 border-l-2 border-l-amber-400 bg-[var(--surface)]">
             <div className="flex items-center justify-between">
-              <span className="caption text-xs font-bold text-[var(--text-2)] uppercase tracking-wider">
-                Interview Rate
+              <span className="text-[13px] font-medium text-[var(--text-2)]">
+                Interview rate
               </span>
-              <TrendingUp size={16} className="text-amber-400" />
+              <TrendingUp size={15} className="text-amber-400" />
             </div>
-            <div className="text-2xl sm:text-3xl font-extrabold text-white mt-2">
+            <div className="text-2xl font-semibold text-white mt-2 tabular-nums">
               {data.interviewRate ?? 0}%
             </div>
-            <p className="caption text-[11px] text-[var(--text-3)] mt-1">
+            <p className="text-xs text-[var(--text-3)] mt-1">
               Applied jobs reaching interview
             </p>
           </div>
 
-          <div className="card p-5 border-l-4 border-l-[#6366f1] bg-gradient-to-b from-[#6366f1]/15 to-transparent">
+          <div className="card p-5 border-l-2 border-l-emerald-400 bg-[var(--surface)]">
             <div className="flex items-center justify-between">
-              <span className="caption text-xs font-bold text-[var(--text-2)] uppercase tracking-wider">
-                Offer Conversion
+              <span className="text-[13px] font-medium text-[var(--text-2)]">
+                Offer rate
               </span>
-              <CheckCircle size={16} className="text-[#818cf8]" />
+              <CheckCircle size={15} className="text-emerald-400" />
             </div>
-            <div className="text-2xl sm:text-3xl font-extrabold text-[#818cf8] mt-2">
+            <div className="text-2xl font-semibold text-emerald-300 mt-2 tabular-nums">
               {data.offerRate ?? 0}%
             </div>
-            <p className="caption text-[11px] text-[var(--text-3)] mt-1">
+            <p className="text-xs text-[var(--text-3)] mt-1">
               Interviews converted to offers
             </p>
           </div>
 
-          <div className="card p-5 border-l-4 border-l-red-400 bg-gradient-to-b from-red-500/10 to-transparent">
+          <div className="card p-5 border-l-2 border-l-rose-400 bg-[var(--surface)]">
             <div className="flex items-center justify-between">
-              <span className="caption text-xs font-bold text-[var(--text-2)] uppercase tracking-wider">
-                Ghosting / Inactive
+              <span className="text-[13px] font-medium text-[var(--text-2)]">
+                No reply (14d+)
               </span>
-              <ArrowDownRight size={16} className="text-red-400" />
+              <ArrowDownRight size={15} className="text-rose-400" />
             </div>
-            <div className="text-2xl sm:text-3xl font-extrabold text-white mt-2">
+            <div className="text-2xl font-semibold text-white mt-2 tabular-nums">
               {data.ghostRate ?? 0}%
             </div>
-            <p className="caption text-[11px] text-[var(--text-3)] mt-1">
+            <p className="text-xs text-[var(--text-3)] mt-1">
               No updates in 14+ days
             </p>
           </div>
         </section>
 
-        {/* Actionable Insights Banner */}
+        {/* Insights Banner */}
         {data.insights && data.insights.length > 0 && (
-          <section className="card p-5 sm:p-6 bg-gradient-to-r from-[#0d1f1c] via-[#0e1722] to-[var(--surface)] border border-[#6366f1]/30">
-            <div className="flex items-center gap-2 mb-3 text-[#818cf8] font-bold text-sm">
-              <Sparkles size={16} className="text-[#818cf8]" />
-              <span>Pipeline Optimization Insights</span>
+          <section className="card p-5 sm:p-6 bg-[var(--surface)] border border-emerald-500/20">
+            <div className="flex items-center gap-2 mb-3 text-emerald-300 font-semibold text-sm">
+              <Sparkles size={16} className="text-emerald-400" />
+              <span>Notes from your data</span>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
               {data.insights.map((insight, idx) => (
                 <div 
                   key={idx} 
-                  className="p-3.5 rounded-xl bg-black/40 border border-white/5 text-xs text-zinc-300 leading-relaxed flex items-start gap-2.5"
+                  className="p-3.5 rounded-lg bg-[var(--sidebar)] border border-[var(--border)] text-[13px] text-zinc-300 leading-relaxed flex items-start gap-2.5"
                 >
-                  <span className="h-1.5 w-1.5 rounded-full bg-[#818cf8] mt-1.5 shrink-0" />
+                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 mt-2 shrink-0" />
                   <span>{insight}</span>
                 </div>
               ))}
@@ -228,21 +228,21 @@ const Analytics = () => {
           </section>
         )}
 
-        {/* Recruitment Funnel Progress */}
+        {/* Funnel Progress */}
         {data.funnel && (
           <section className="card p-5 sm:p-6 space-y-4">
             <div className="flex items-center justify-between">
               <div>
-                <h3 className="card-title text-sm font-bold text-white">Stage Conversion Funnel</h3>
-                <p className="caption text-[11px] text-[var(--text-3)]">Cumulative progression through hiring gates</p>
+                <h3 className="card-title text-sm font-semibold text-white">Stage breakdown</h3>
+                <p className="text-xs text-[var(--text-3)]">Applications moving through each stage</p>
               </div>
             </div>
 
             <div className="space-y-3">
               {[
-                { stage: "Applications Submitted", count: data.funnel.applied ?? 0, color: "bg-sky-500" },
-                { stage: "Interviews Screened", count: data.funnel.interview ?? 0, color: "bg-amber-500" },
-                { stage: "Offers Extended", count: data.funnel.offer ?? 0, color: "bg-[#6366f1]" },
+                { stage: "Applications Submitted", count: data.funnel.applied ?? 0, color: "bg-sky-400" },
+                { stage: "Interviews Screened", count: data.funnel.interview ?? 0, color: "bg-amber-400" },
+                { stage: "Offers Extended", count: data.funnel.offer ?? 0, color: "bg-emerald-400" },
               ].map((step, idx) => {
                 const total = Math.max(data.funnel.applied || 1, 1);
                 const pct = Math.min(Math.round((step.count / total) * 100), 100);
@@ -275,10 +275,10 @@ const Analytics = () => {
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={weeklyData}>
                   <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" />
-                  <XAxis dataKey="week" stroke="#58736f" tick={{ fontSize: 11 }} />
-                  <YAxis stroke="#58736f" allowDecimals={false} />
+                  <XAxis dataKey="week" stroke="#6b7280" tick={{ fontSize: 11 }} />
+                  <YAxis stroke="#6b7280" allowDecimals={false} />
                   <Tooltip content={<CustomTooltip />} />
-                  <Bar dataKey="count" name="Applications" fill="#6366f1" radius={[4, 4, 0, 0]} />
+                  <Bar dataKey="count" name="Applications" fill="#34d399" radius={[4, 4, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
             </div>
@@ -291,10 +291,10 @@ const Analytics = () => {
               <ResponsiveContainer width="100%" height="100%">
                 <LineChart data={dailyData}>
                   <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" />
-                  <XAxis dataKey="date" stroke="#58736f" tick={{ fontSize: 11 }} />
-                  <YAxis stroke="#58736f" allowDecimals={false} />
+                  <XAxis dataKey="date" stroke="#6b7280" tick={{ fontSize: 11 }} />
+                  <YAxis stroke="#6b7280" allowDecimals={false} />
                   <Tooltip content={<CustomTooltip />} />
-                  <Line type="monotone" dataKey="count" name="Daily Count" stroke="#818cf8" strokeWidth={2} dot={false} />
+                  <Line type="monotone" dataKey="count" name="Daily Count" stroke="#60a5fa" strokeWidth={2} dot={false} />
                 </LineChart>
               </ResponsiveContainer>
             </div>
@@ -318,7 +318,7 @@ const Analytics = () => {
                     stroke="none"
                   >
                     {pieData.map((entry) => (
-                      <Cell key={entry.name} fill={STATUS_COLORS[entry.name] || "#6366f1"} />
+                      <Cell key={entry.name} fill={STATUS_COLORS[entry.name] || "#34d399"} />
                     ))}
                   </Pie>
                   <Tooltip content={<CustomTooltip />} />
@@ -340,10 +340,10 @@ const Analytics = () => {
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart data={sourceData}>
                     <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" />
-                    <XAxis dataKey="source" stroke="#58736f" tick={{ fontSize: 11 }} />
-                    <YAxis stroke="#58736f" allowDecimals={false} />
+                    <XAxis dataKey="source" stroke="#6b7280" tick={{ fontSize: 11 }} />
+                    <YAxis stroke="#6b7280" allowDecimals={false} />
                     <Tooltip content={<CustomTooltip />} />
-                    <Bar dataKey="count" name="Applications" fill="#818cf8" radius={[4, 4, 0, 0]} />
+                    <Bar dataKey="count" name="Applications" fill="#60a5fa" radius={[4, 4, 0, 0]} />
                   </BarChart>
                 </ResponsiveContainer>
               )}
