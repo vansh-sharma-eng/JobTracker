@@ -8,5 +8,6 @@ import java.util.Optional;
 
 public interface AttachmentRepository extends JpaRepository<Attachment, Long> {
     List<Attachment> findByJobApplicationId(Long jobId);
+    List<Attachment> findByJobApplicationUserId(Long userId);
     Optional<Attachment> findByIdAndJobApplicationId(Long id, Long jobId);
 }

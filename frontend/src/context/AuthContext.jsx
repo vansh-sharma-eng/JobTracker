@@ -63,10 +63,10 @@ export const AuthProvider = ({ children }) => {
     }
   };
 
-  const register = async (name, email, password) => {
+  const register = async (name, email, password, privacyAccepted = true) => {
     setLoading(true);
     try {
-      const data = await registerUser({ name, email, password });
+      const data = await registerUser({ name, email, password, privacyAccepted });
       persistSession(data);
       return data;
     } finally {
@@ -102,6 +102,15 @@ export const AuthProvider = ({ children }) => {
         toast.error(reason, { duration: 5000 });
       }
     }
+  }, []);
+
+  const clearLocalSession = useCallback(() => {
+    setShowIdleWarning(false);
+    localStorage.removeItem("accessToken");
+    localStorage.removeItem("refreshToken");
+    localStorage.removeItem("user");
+    localStorage.removeItem("lastActivityAt");
+    setUser(null);
   }, []);
 
   const updateUser = (updatedUser) => {
@@ -186,6 +195,7 @@ export const AuthProvider = ({ children }) => {
         register,
         googleLogin,
         logout: () => logout(),
+        clearLocalSession,
         updateUser,
         isAuthenticated: !!user,
       }}

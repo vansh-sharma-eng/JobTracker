@@ -1,14 +1,19 @@
 package com.jobtracker.service;
 
 import com.jobtracker.dto.request.ChangePasswordRequest;
+import com.jobtracker.dto.request.DeleteAccountRequest;
 import com.jobtracker.dto.request.UpdateProfileRequest;
 import com.jobtracker.dto.response.UserResponse;
+import com.jobtracker.entity.Attachment;
 import com.jobtracker.entity.User;
 import com.jobtracker.exception.BadRequestException;
 import com.jobtracker.exception.ResourceNotFoundException;
+import com.jobtracker.repository.AttachmentRepository;
 import com.jobtracker.repository.RefreshTokenRepository;
 import com.jobtracker.repository.UserRepository;
+import com.jobtracker.security.PasswordPolicy;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.core.io.Resource;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -16,15 +21,20 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 
 @Service
 @RequiredArgsConstructor
+@Slf4j
 public class UserService {
 
     private final UserRepository userRepository;
     private final RefreshTokenRepository refreshTokenRepository;
+    private final AttachmentRepository attachmentRepository;
     private final PasswordEncoder passwordEncoder;
     private final FileStorageService fileStorageService;
+    private final GmailService gmailService;
 
     @Transactional(readOnly = true)
     public UserResponse getProfile(Long userId) {
@@ -42,12 +52,53 @@ public class UserService {
     @Transactional
     public void changePassword(Long userId, ChangePasswordRequest request) {
         User user = findUser(userId);
-        if (!passwordEncoder.matches(request.getCurrentPassword(), user.getPasswordHash())) {
-            throw new BadRequestException("Current password is incorrect");
+        if (user.isPasswordSet()) {
+            if (request.getCurrentPassword() == null || request.getCurrentPassword().isBlank()
+                    || !passwordEncoder.matches(request.getCurrentPassword(), user.getPasswordHash())) {
+                throw new BadRequestException("Current password is incorrect");
+            }
         }
+        PasswordPolicy.validate(request.getNewPassword(), user.getEmail(), user.getName());
         user.setPasswordHash(passwordEncoder.encode(request.getNewPassword()));
+        user.setPasswordSet(true);
         userRepository.save(user);
         refreshTokenRepository.revokeAllForUser(userId, LocalDateTime.now());
+    }
+
+    @Transactional
+    public void deleteAccount(Long userId, DeleteAccountRequest request) {
+        if (!"DELETE".equals(request.getConfirm())) {
+            throw new BadRequestException("Please type DELETE to confirm account deletion");
+        }
+        User user = findUser(userId);
+        if (user.isPasswordSet()) {
+            if (request.getPassword() == null || request.getPassword().isBlank()
+                    || !passwordEncoder.matches(request.getPassword(), user.getPasswordHash())) {
+                throw new BadRequestException("Password is incorrect");
+            }
+        }
+
+        List<String> filesToDelete = new ArrayList<>();
+        for (Attachment att : attachmentRepository.findByJobApplicationUserId(userId)) {
+            if (att.getFilePath() != null && !att.getFilePath().isBlank()) {
+                filesToDelete.add(att.getFilePath());
+            }
+        }
+        if (user.getProfileImagePath() != null && !user.getProfileImagePath().isBlank()) {
+            filesToDelete.add(user.getProfileImagePath());
+        }
+
+        gmailService.revokeAndDisconnect(userId);
+        userRepository.delete(user);
+        userRepository.flush();
+
+        for (String path : filesToDelete) {
+            try {
+                fileStorageService.delete(path);
+            } catch (Exception e) {
+                log.warn("Could not delete file {} during account cleanup: {}", path, e.getMessage());
+            }
+        }
     }
 
     @Transactional

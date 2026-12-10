@@ -38,23 +38,23 @@ const StatsSection = ({ Nocard, interview, Offer, successRate, loading }) => {
       {items.map(({ label, value, hint, icon: Icon, tone, iconColor }) => (
         <div
           key={label}
-          className="card card-hover p-4 sm:p-5 bg-[var(--surface)] border border-[var(--border)]"
+          className="card card-hover p-3 sm:p-5 bg-[var(--surface)] border border-[var(--border)]"
         >
-          <div className="flex items-center justify-between mb-2.5">
-            <span className="text-[13px] font-medium text-[var(--text-2)]">
+          <div className="flex items-center justify-between mb-2 sm:mb-2.5 gap-1.5">
+            <span className="text-xs sm:text-[13px] font-medium text-[var(--text-2)] truncate">
               {label}
             </span>
             <div className={`p-1.5 rounded-lg bg-white/[0.03] border border-white/[0.07] ${iconColor} shrink-0`}>
-              <Icon size={15} />
+              <Icon size={14} />
             </div>
           </div>
 
           <div className="flex items-baseline gap-2">
             {loading ? (
-              <div className="skeleton h-8 w-20 rounded-md my-0.5" />
+              <div className="skeleton h-7 sm:h-8 w-16 sm:w-20 rounded-md my-0.5" />
             ) : (
               <span
-                className="text-2xl font-semibold tracking-tight tabular-nums leading-none"
+                className="text-xl sm:text-2xl font-semibold tracking-tight tabular-nums leading-none"
                 style={{ color: tone || "var(--text)" }}
               >
                 {value ?? 0}
@@ -62,7 +62,7 @@ const StatsSection = ({ Nocard, interview, Offer, successRate, loading }) => {
             )}
           </div>
 
-          <p className="text-xs text-[var(--text-3)] mt-2">
+          <p className="hidden min-[400px]:block text-xs text-[var(--text-3)] mt-2">
             {hint}
           </p>
         </div>

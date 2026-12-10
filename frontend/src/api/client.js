@@ -1,22 +1,35 @@
 import axios from "axios";
 
-// Default API base path
-const BASE_URL = import.meta.env.VITE_API_BASE_URL || "/api/v1";
+// Normalize API base URL so it always ends with "/api/v1"
+export function buildBaseUrl(raw) {
+  const trimmed = (raw || "").trim().replace(/\/+$/, "");
+  if (!trimmed) return "/api/v1";
+  return trimmed.endsWith("/api/v1") ? trimmed : `${trimmed}/api/v1`;
+}
+
+const BASE_URL = buildBaseUrl(import.meta.env.VITE_API_BASE_URL);
 
 const client = axios.create({
   baseURL: BASE_URL,
 });
 
-// Attach the JWT access token to every outgoing request header
-client.interceptors.request.use((config) => {
-  const token = localStorage.getItem("accessToken");
-  if (token) {
-    config.headers.Authorization = `Bearer ${token}`;
+// Decode JWT payload exp claim without verifying signature (client-side freshness check only)
+export function isTokenExpired(token, skewSeconds = 5) {
+  if (!token) return false;
+  try {
+    const parts = token.split(".");
+    if (parts.length !== 3) return false;
+    const base64 = parts[1].replace(/-/g, "+").replace(/_/g, "/");
+    const padded = base64 + "=".repeat((4 - (base64.length % 4)) % 4);
+    const payload = JSON.parse(atob(padded));
+    if (typeof payload.exp !== "number") return false;
+    return Date.now() >= (payload.exp - skewSeconds) * 1000;
+  } catch {
+    return false;
   }
-  return config;
-});
+}
 
-// Track in-flight refresh so parallel 401s don't trigger multiple refreshes
+// Track in-flight refresh so parallel requests or 401s don't trigger multiple refreshes
 let isRefreshing = false;
 let pendingQueue = [];
 
@@ -27,6 +40,60 @@ const processQueue = (error, token = null) => {
   });
   pendingQueue = [];
 };
+
+async function refreshAccessToken() {
+  const refreshToken = localStorage.getItem("refreshToken");
+  if (!refreshToken) {
+    throw new Error("No refresh token");
+  }
+
+  if (isRefreshing) {
+    return new Promise((resolve, reject) => {
+      pendingQueue.push({ resolve, reject });
+    });
+  }
+
+  isRefreshing = true;
+  try {
+    const res = await axios.post(`${BASE_URL}/auth/refresh`, { refreshToken });
+    const { accessToken, refreshToken: newRefreshToken } = res.data;
+    localStorage.setItem("accessToken", accessToken);
+    localStorage.setItem("refreshToken", newRefreshToken);
+    processQueue(null, accessToken);
+    return accessToken;
+  } catch (refreshError) {
+    const latest = localStorage.getItem("accessToken");
+    const latestRefresh = localStorage.getItem("refreshToken");
+    if (latest && latestRefresh && latestRefresh !== refreshToken) {
+      processQueue(null, latest);
+      return latest;
+    }
+    processQueue(refreshError, null);
+    throw refreshError;
+  } finally {
+    isRefreshing = false;
+  }
+}
+
+// Attach the JWT access token to every outgoing request header, refreshing proactively if expired
+client.interceptors.request.use(async (config) => {
+  let token = localStorage.getItem("accessToken");
+  const isAuthEndpoint = config?.url?.includes("/auth/");
+
+  if (token && !isAuthEndpoint && isTokenExpired(token) && localStorage.getItem("refreshToken")) {
+    try {
+      token = await refreshAccessToken();
+    } catch {
+      clearSession();
+      return Promise.reject(new Error("Session expired"));
+    }
+  }
+
+  if (token) {
+    config.headers.Authorization = `Bearer ${token}`;
+  }
+  return config;
+});
 
 client.interceptors.response.use(
   (response) => response,
@@ -48,41 +115,14 @@ client.interceptors.response.use(
         return Promise.reject(error);
       }
 
-      if (isRefreshing) {
-        return new Promise((resolve, reject) => {
-          pendingQueue.push({ resolve, reject });
-        }).then((token) => {
-          originalRequest.headers.Authorization = `Bearer ${token}`;
-          return client(originalRequest);
-        });
-      }
-
       originalRequest._retry = true;
-      isRefreshing = true;
-
       try {
-        const res = await axios.post(`${BASE_URL}/auth/refresh`, { refreshToken });
-        const { accessToken, refreshToken: newRefreshToken } = res.data;
-        localStorage.setItem("accessToken", accessToken);
-        localStorage.setItem("refreshToken", newRefreshToken);
-        processQueue(null, accessToken);
+        const accessToken = await refreshAccessToken();
         originalRequest.headers.Authorization = `Bearer ${accessToken}`;
         return client(originalRequest);
       } catch (refreshError) {
-        // Another tab may have rotated the refresh token a moment ago: if localStorage holds a newer
-        // access token, use it instead of logging the user out.
-        const latest = localStorage.getItem("accessToken");
-        const latestRefresh = localStorage.getItem("refreshToken");
-        if (latest && latestRefresh && latestRefresh !== refreshToken) {
-          processQueue(null, latest);
-          originalRequest.headers.Authorization = `Bearer ${latest}`;
-          return client(originalRequest);
-        }
-        processQueue(refreshError, null);
         clearSession();
         return Promise.reject(refreshError);
-      } finally {
-        isRefreshing = false;
       }
     }
 

@@ -33,4 +33,18 @@ public class ExportController {
                 .contentType(MediaType.parseMediaType("text/csv"))
                 .body(data);
     }
+
+    @GetMapping("/json")
+    public ResponseEntity<byte[]> exportJson() {
+        byte[] data = exportService.exportJson(CurrentUser.id());
+
+        ContentDisposition disposition = ContentDisposition.attachment()
+                .filename("job-applications.json")
+                .build();
+
+        return ResponseEntity.ok()
+                .header(HttpHeaders.CONTENT_DISPOSITION, disposition.toString())
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(data);
+    }
 }

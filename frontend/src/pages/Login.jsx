@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import toast from "react-hot-toast";
 import { Moon, Sun } from "lucide-react";
@@ -16,6 +16,18 @@ const Login = () => {
   const [form, setForm] = useState({ email: "", password: "" });
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
+  const [slowWait, setSlowWait] = useState(false);
+  const [pendingGoogleToken, setPendingGoogleToken] = useState(null);
+  const [privacyAccepted, setPrivacyAccepted] = useState(false);
+
+  useEffect(() => {
+    if (!loading) {
+      setSlowWait(false);
+      return undefined;
+    }
+    const timer = setTimeout(() => setSlowWait(true), 3000);
+    return () => clearTimeout(timer);
+  }, [loading]);
 
   const handleChange = (e) => {
     setForm({ ...form, [e.target.name]: e.target.value });
@@ -40,9 +52,28 @@ const Login = () => {
     try {
       await googleLogin({ idToken });
       toast.success("Signed in with Google!");
-      navigate("/");
+      navigate("/", { replace: true });
     } catch (err) {
-      setError(err?.response?.data?.message || "Google sign-in failed");
+      const msg = err?.response?.data?.message || "Google sign-in failed";
+      if (msg.toLowerCase().includes("privacy")) {
+        setPendingGoogleToken(idToken);
+        setPrivacyAccepted(false);
+      } else {
+        setError(msg);
+      }
+    }
+  };
+
+  const handleCompleteGoogleSignup = async () => {
+    if (!pendingGoogleToken || !privacyAccepted || loading) return;
+    setError("");
+    try {
+      await googleLogin({ idToken: pendingGoogleToken, privacyAccepted: true });
+      setPendingGoogleToken(null);
+      toast.success("Signed up with Google!");
+      navigate("/", { replace: true });
+    } catch (err) {
+      setError(err?.response?.data?.message || "Google sign-up failed");
     }
   };
 
@@ -153,13 +184,52 @@ const Login = () => {
             <button
               type="submit"
               disabled={loading}
-              className="btn btn-primary w-full h-9.5 text-sm font-semibold mt-1 cursor-pointer"
+              className="btn btn-primary w-full h-9.5 text-sm font-semibold mt-1 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
             >
               {loading ? "Signing in..." : "Sign in"}
             </button>
+            {loading && slowWait && (
+              <p className="text-[11px] text-center text-[var(--text-3)]">
+                Signing in... this can take up to a minute on free hosting
+              </p>
+            )}
           </form>
 
-          {GOOGLE_ENABLED && (
+          {pendingGoogleToken && (
+            <div className="mt-3 rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-3 space-y-2.5">
+              <p className="text-xs font-medium text-[var(--text)]">
+                Finish creating your account with Google:
+              </p>
+              <label className="flex items-start gap-2 text-xs text-[var(--text-2)] cursor-pointer select-none">
+                <input
+                  type="checkbox"
+                  checked={privacyAccepted}
+                  onChange={(e) => setPrivacyAccepted(e.target.checked)}
+                  className="mt-0.5 h-3.5 w-3.5 rounded accent-emerald-500 cursor-pointer"
+                />
+                <span>
+                  I agree to the{" "}
+                  <Link to="/privacy" className="text-emerald-400 hover:underline">
+                    Privacy Policy
+                  </Link>{" "}
+                  and{" "}
+                  <Link to="/terms" className="text-emerald-400 hover:underline">
+                    Terms &amp; Conditions
+                  </Link>
+                </span>
+              </label>
+              <button
+                type="button"
+                disabled={!privacyAccepted || loading}
+                onClick={handleCompleteGoogleSignup}
+                className="btn btn-primary w-full h-9 text-xs font-semibold disabled:opacity-50"
+              >
+                {loading ? "Creating account..." : "Continue with Google"}
+              </button>
+            </div>
+          )}
+
+          {GOOGLE_ENABLED && !pendingGoogleToken && (
             <div className="flex items-center gap-3 my-3.5">
               <span className="h-px bg-[var(--border)] flex-1" />
               <span className="text-[11px] text-[var(--text-3)]">or</span>
@@ -167,12 +237,14 @@ const Login = () => {
             </div>
           )}
 
-          <GoogleSignIn
-            onToken={handleGoogleToken}
-            onError={setError}
-            text="signin_with"
-            variant="clean"
-          />
+          {!pendingGoogleToken && (
+            <GoogleSignIn
+              onToken={handleGoogleToken}
+              onError={setError}
+              text="signin_with"
+              variant="clean"
+            />
+          )}
         </div>
       </main>
     </div>

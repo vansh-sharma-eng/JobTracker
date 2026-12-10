@@ -28,6 +28,7 @@ class GmailAndTagsTest {
         r.setName("Tester");
         r.setEmail("gt_" + System.nanoTime() + "@example.com");
         r.setPassword("SecurePass123");
+        r.setPrivacyAccepted(true);
         MvcResult res = mockMvc.perform(post("/api/v1/auth/register")
                 .contentType(MediaType.APPLICATION_JSON).content(objectMapper.writeValueAsString(r)))
                 .andExpect(status().isCreated()).andReturn();

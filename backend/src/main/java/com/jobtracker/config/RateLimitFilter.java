@@ -27,6 +27,10 @@ public class RateLimitFilter extends OncePerRequestFilter {
     @org.springframework.beans.factory.annotation.Value("${app.rate-limit.ai-max-requests:10}")
     private int aiMaxRequests = 10;
 
+    // general API ceiling per IP to prevent scraping / DoS
+    @org.springframework.beans.factory.annotation.Value("${app.rate-limit.api-max-requests:120}")
+    private int apiMaxRequests = 120;
+
     @org.springframework.beans.factory.annotation.Value("${app.rate-limit.trust-proxy:false}")
     private boolean trustProxy = false;
 
@@ -49,6 +53,12 @@ public class RateLimitFilter extends OncePerRequestFilter {
         } else if (uri.startsWith("/api/v1/ai/")) {
             bucket = "ai";
             limit = aiMaxRequests;
+        } else if (uri.equals("/api/v1/users/me/password") || uri.equals("/api/v1/users/me")) {
+            bucket = "sensitive:" + request.getMethod() + ":" + uri;
+            limit = aiMaxRequests;
+        } else if (uri.startsWith("/api/v1/")) {
+            bucket = "api";
+            limit = apiMaxRequests;
         }
 
         if (enabled && bucket != null) {
@@ -75,13 +85,27 @@ public class RateLimitFilter extends OncePerRequestFilter {
         windows.entrySet().removeIf(e -> now - e.getValue().windowStart > WINDOW_MILLIS);
     }
 
-    // Helper to get client IP address (handles reverse proxies if enabled)
+    /**
+     * Reads the client IP. When trustProxy=true (behind a single trusted proxy like Render/nginx),
+     * the rightmost X-Forwarded-For entry is the IP appended by the proxy—reading index 0 would
+     * let a client spoof arbitrary IPs by sending a fake X-Forwarded-For header.
+     */
     private String clientIp(HttpServletRequest request) {
         String forwarded = request.getHeader("X-Forwarded-For");
         if (trustProxy && forwarded != null && !forwarded.isBlank()) {
-            return forwarded.split(",")[0].trim();
+            String[] parts = forwarded.split(",");
+            for (int i = parts.length - 1; i >= 0; i--) {
+                String candidate = parts[i].trim();
+                if (!candidate.isEmpty() && isValidIpLiteral(candidate)) {
+                    return candidate;
+                }
+            }
         }
         return request.getRemoteAddr();
+    }
+
+    private boolean isValidIpLiteral(String ip) {
+        return ip.matches("^[0-9a-fA-F:.]+$") && ip.length() <= 45;
     }
 
     // Simple window counter helper

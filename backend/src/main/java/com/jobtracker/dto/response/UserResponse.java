@@ -16,6 +16,7 @@ public class UserResponse {
     private String email;
     private String role;
     private String profileImageUrl;
+    private boolean hasPassword;
 
     public static UserResponse from(User user) {
         String imageUrl = null;
@@ -31,6 +32,7 @@ public class UserResponse {
                 .email(user.getEmail())
                 .role(user.getRole().name())
                 .profileImageUrl(imageUrl)
+                .hasPassword(user.isPasswordSet())
                 .build();
     }
 }

@@ -121,6 +121,38 @@ Open `chrome://extensions`, turn on Developer mode and choose Load unpacked, the
 
 To use it against a deployed copy, add your domain to `host_permissions` in `manifest.json`, set the API address in the popup, and set `CORS_EXTENSION_ORIGINS=chrome-extension://<extension-id>` on the server.
 
+## Deploy
+
+If you host the frontend on **Vercel** and the backend Docker container on **Render** (free tier, 512MB RAM) with managed MySQL:
+
+### Vercel (Frontend — root directory `frontend`)
+
+| Variable | Value |
+|---|---|
+| `VITE_API_BASE_URL` | Your Render backend URL (e.g. `https://jobtracker-api.onrender.com`; `/api/v1` is appended automatically) |
+| `VITE_GOOGLE_CLIENT_ID` | Google OAuth Web client ID (optional — leave empty to hide Google sign-in) |
+
+### Render (Backend — Docker in `backend/Dockerfile`)
+
+| Variable | Value |
+|---|---|
+| `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USERNAME`, `DB_PASSWORD` | Managed MySQL connection details |
+| `DB_PARAMS` | `sslMode=REQUIRED&serverTimezone=UTC` (for cloud MySQL with SSL) |
+| `JWT_SECRET` | Random secret (`openssl rand -base64 64`) |
+| `AI_API_KEY` | Optional AI provider key (empty = keyword fallback) |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Optional Google OAuth / Gmail credentials |
+| `CORS_ALLOWED_ORIGINS` | Your Vercel frontend URL (e.g. `https://jobtracker.vercel.app`) |
+| `FRONTEND_URL` | Your Vercel frontend URL (used after Gmail OAuth callback) |
+| `GMAIL_REDIRECT_URI` | `https://<your-render-service>.onrender.com/api/v1/integrations/gmail/callback` |
+| `TRUST_PROXY` | `true` |
+| `SPRING_PROFILES_ACTIVE` | `prod` |
+| `BCRYPT_STRENGTH` | `10` (recommended on 512MB free tier; default `12`) |
+
+- **Health check URL:** `/actuator/health`
+- **CSP in `frontend/vercel.json`:** `connect-src` allows `'self'`, `https://*.onrender.com`, and `https://accounts.google.com`. If you host the backend on a custom domain or non-Render host, replace `https://*.onrender.com` with your exact API origin in `frontend/vercel.json`.
+- **Cold starts:** Render's free tier spins down after inactivity, so the first request after idle may take 30–60 seconds.
+- **Uploads on Render free:** Local-disk uploads (`UPLOAD_DIR`) use ephemeral container storage, so uploaded attachments and avatars are lost on Render free redeploys or restarts.
+
 ## Tests
 
 ```bash
@@ -135,9 +167,11 @@ The backend tests run against in-memory H2, so no MySQL is needed. They cover au
 - Passwords are hashed with BCrypt.
 - Access tokens last 15 minutes. Refresh tokens last 7 days, are stored only as hashes, and are replaced on every use. A refresh token that is used twice outside a short grace window ends all of that user's sessions.
 - Every query is filtered by the logged-in user, and tests check that one user cannot read another's data.
-- Login and AI endpoints are rate limited per IP: 30 and 10 requests per minute by default.
+- Login and AI endpoints are rate limited per IP: 30 and 10 requests per minute by default. When `TRUST_PROXY=true` (behind a single trusted proxy like Render), the filter reads the rightmost `X-Forwarded-For` IP appended by the proxy so clients cannot spoof their IP by prepending fake headers.
+- Uploaded files and profile avatars are validated by extension allow-list, magic bytes, random UUID filenames, and size limit (`5 MB`), with path traversal checks.
 - Job links must start with `http://` or `https://`, so `javascript:` links are rejected.
 - Secrets are read from the environment. Nothing sensitive is committed to the repository.
+- **Token storage tradeoff:** Access and refresh tokens are stored in `localStorage` rather than `HttpOnly` cookies so the frontend and backend can run on separate origins (Vercel + Render) without cross-site cookie issues. Any XSS vulnerability could read `localStorage`; strict CSP headers in `frontend/vercel.json` and input sanitization help reduce that risk.
 
 ## Known limitations
 
@@ -145,4 +179,4 @@ The backend tests run against in-memory H2, so no MySQL is needed. They cover au
 - Rate limiting lives in memory, per instance. If you run several backend copies, add a limit in the proxy or move it to Redis, and set `SCHEDULING_ENABLED=false` on all but one copy so the scheduled jobs do not run twice.
 - Tokens are kept in `localStorage`, which is common for single-page apps but exposes them if a cross-site scripting bug is ever found. HttpOnly cookies would be safer.
 - Gmail classification is keyword matching on the subject and body, not a model, so it will miss some emails and occasionally match the wrong company.
-- Uploaded files sit on a Docker volume. Back it up together with the database.
+- Uploaded files sit on local/container disk (`UPLOAD_DIR`). Back them up with the database in Docker, and note that on Render free tier they are lost on redeploys or restarts.

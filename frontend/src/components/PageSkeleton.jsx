@@ -1,3 +1,6 @@
+import Header from "./Header";
+import AnalyticsSkeleton from "./AnalyticsSkeleton";
+
 const HeaderSkeleton = () => (
   <div className="h-[66px] px-4 sm:px-6 border-b border-[var(--border)] flex items-center justify-between">
     <div className="space-y-2">
@@ -61,7 +64,14 @@ const PageSkeleton = ({ variant = "dashboard" }) => {
 
   return (
     <div className="flex-1 bg-[var(--bg)] flex flex-col">
-      <HeaderSkeleton />
+      {variant === "analytics" ? (
+        <Header
+          title="Analytics"
+          subtitle="Overview of your applications, response rates, and sources"
+        />
+      ) : (
+        <HeaderSkeleton />
+      )}
 
       {variant === "kanban" && (
         <div className="flex-1 p-4 sm:p-6 lg:p-8 max-w-[1800px] mx-auto w-full">
@@ -77,20 +87,7 @@ const PageSkeleton = ({ variant = "dashboard" }) => {
         </div>
       )}
 
-      {variant === "analytics" && (
-        <div className="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto w-full space-y-6">
-          <div className="skeleton h-9 w-48 rounded-lg" />
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            {[...Array(4)].map((_, i) => (
-              <div key={i} className="skeleton h-28 rounded-2xl" />
-            ))}
-          </div>
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            <div className="skeleton h-64 rounded-2xl" />
-            <div className="skeleton h-64 rounded-2xl" />
-          </div>
-        </div>
-      )}
+      {variant === "analytics" && <AnalyticsSkeleton />}
 
       {variant === "ai" && (
         <div className="flex-1 p-4 sm:p-6 lg:p-8 max-w-6xl mx-auto w-full space-y-6">
@@ -162,12 +159,12 @@ const PageSkeleton = ({ variant = "dashboard" }) => {
 
       {variant === "dashboard" && (
         <div className="flex-1 p-4 sm:p-6 lg:p-8 max-w-6xl mx-auto w-full space-y-6">
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
             {[...Array(4)].map((_, i) => (
-              <div key={i} className="card p-5 space-y-3 bg-[var(--surface)] border border-[var(--border)]">
-                <div className="skeleton h-4 w-24 rounded-md" />
-                <div className="skeleton h-7 w-16 rounded-md" />
-                <div className="skeleton h-3 w-32 rounded-md" />
+              <div key={i} className="card p-3 sm:p-5 space-y-3 bg-[var(--surface)] border border-[var(--border)]">
+                <div className="skeleton h-4 w-20 sm:w-24 rounded-md" />
+                <div className="skeleton h-7 w-14 sm:w-16 rounded-md" />
+                <div className="skeleton h-3 w-24 sm:w-32 rounded-md hidden min-[400px]:block" />
               </div>
             ))}
           </div>

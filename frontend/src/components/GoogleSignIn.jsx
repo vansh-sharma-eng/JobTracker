@@ -53,6 +53,8 @@ export default function GoogleSignIn({ onToken, onError, text = "signin_with", v
 
   const label = text === "signup_with" ? "Sign up with Google" : "Sign in with Google";
 
+  if (!GOOGLE_ENABLED) return null;
+
   const handleManualClick = () => {
     if (window.google?.accounts?.id) {
       window.google.accounts.id.prompt();

@@ -1,4 +1,3 @@
-import { useState } from "react";
 import { Outlet, NavLink } from "react-router-dom";
 import { Toaster } from "react-hot-toast";
 import {
@@ -10,7 +9,7 @@ import {
   Settings as SettingsIcon,
 } from "lucide-react";
 import Sidebar from "./Sidebar";
-import { MenuContext } from "./menuContext";
+import { RemindersProvider } from "../context/RemindersContext";
 
 const MOBILE_NAV = [
   { to: "/", label: "Jobs", icon: LayoutDashboard, end: true },
@@ -22,27 +21,11 @@ const MOBILE_NAV = [
 ];
 
 const Layout = () => {
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-
-  const toggleSidebar = () => {
-    setMobileMenuOpen((prev) => !prev);
-  };
-
   return (
-    <MenuContext.Provider
-      value={{
-        sidebarOpen: false,
-        toggleSidebar,
-        mobileMenuOpen,
-        setMobileMenuOpen,
-      }}
-    >
+    <RemindersProvider>
       <div className="min-h-screen bg-[var(--bg)] text-[var(--text)] flex flex-col antialiased">
-        {/* Desktop & Mobile Navigation */}
-        <Sidebar
-          mobileOpen={mobileMenuOpen}
-          onMobileClose={() => setMobileMenuOpen(false)}
-        />
+        {/* Desktop Navigation */}
+        <Sidebar />
 
         {/* Content Wrapper */}
         <div className="min-h-screen flex flex-col flex-1 md:pl-[72px] pb-16 md:pb-0">
@@ -105,7 +88,7 @@ const Layout = () => {
           ))}
         </nav>
       </div>
-    </MenuContext.Provider>
+    </RemindersProvider>
   );
 };
 

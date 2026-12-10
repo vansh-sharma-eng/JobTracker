@@ -1,15 +1,19 @@
 import { useEffect, useRef, useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
 import toast from "react-hot-toast";
-import { Camera, Eye, EyeOff, Lock, Save, Trash2, Upload, User as UserIcon } from "lucide-react";
+import { AlertTriangle, Camera, Download, Eye, EyeOff, Lock, LogOut, Save, Trash2, Upload, User as UserIcon } from "lucide-react";
 import Header from "../components/Header";
 import { useAuth } from "../context/useAuth";
 import {
   changePassword,
+  deleteAccount,
   deleteProfileImage,
   getProfile,
   updateProfileName,
   uploadProfileImage,
 } from "../api/users";
+import { exportJson } from "../api/jobs";
+import { MIN_PASSWORD_LENGTH, validatePassword } from "../utils/passwordPolicy";
 
 const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
 const ALLOWED_IMAGE_TYPES = new Set([
@@ -20,7 +24,8 @@ const ALLOWED_IMAGE_TYPES = new Set([
 ]);
 
 export default function Settings() {
-  const { user, updateUser } = useAuth();
+  const { user, updateUser, logout, clearLocalSession } = useAuth();
+  const navigate = useNavigate();
   const fileInputRef = useRef(null);
 
   const [name, setName] = useState(user?.name || "");
@@ -39,6 +44,14 @@ export default function Settings() {
   const [showNew, setShowNew] = useState(false);
   const [showConfirm, setShowConfirm] = useState(false);
   const [savingPassword, setSavingPassword] = useState(false);
+
+  const [exportingJson, setExportingJson] = useState(false);
+  const [showDeleteModal, setShowDeleteModal] = useState(false);
+  const [deleteConfirmText, setDeleteConfirmText] = useState("");
+  const [deletePassword, setDeletePassword] = useState("");
+  const [deletingAccount, setDeletingAccount] = useState(false);
+
+  const hasPassword = user?.hasPassword !== false;
 
   useEffect(() => {
     let active = true;
@@ -158,8 +171,9 @@ export default function Settings() {
 
   const handleChangePassword = async (e) => {
     e.preventDefault();
-    if (newPassword.length < 8) {
-      toast.error("New password must be at least 8 characters");
+    const pwError = validatePassword(newPassword, { email: user?.email, name: user?.name });
+    if (pwError) {
+      toast.error(pwError);
       return;
     }
     if (newPassword !== confirmPassword) {
@@ -168,16 +182,64 @@ export default function Settings() {
     }
     setSavingPassword(true);
     try {
-      await changePassword(currentPassword, newPassword);
+      await changePassword(hasPassword ? currentPassword : "", newPassword);
+      updateUser({ hasPassword: true });
       setCurrentPassword("");
       setNewPassword("");
       setConfirmPassword("");
-      toast.success("Password updated successfully");
+      toast.success(hasPassword ? "Password updated successfully" : "Password set successfully");
     } catch (err) {
       const details = err?.response?.data?.details;
       toast.error(details?.[0] || err?.response?.data?.message || "Could not update password");
     } finally {
       setSavingPassword(false);
+    }
+  };
+
+  const handleExportJson = async () => {
+    setExportingJson(true);
+    try {
+      const blob = await exportJson();
+      const url = window.URL.createObjectURL(new Blob([blob], { type: "application/json" }));
+      const link = document.createElement("a");
+      link.href = url;
+      link.setAttribute("download", `job-applications-${new Date().toISOString().slice(0, 10)}.json`);
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.URL.revokeObjectURL(url);
+      toast.success("JSON exported successfully");
+    } catch {
+      toast.error("Could not export JSON");
+    } finally {
+      setExportingJson(false);
+    }
+  };
+
+  const handleDeleteAccount = async (e) => {
+    e.preventDefault();
+    if (deleteConfirmText !== "DELETE") {
+      toast.error("Please type DELETE to confirm");
+      return;
+    }
+    if (hasPassword && !deletePassword) {
+      toast.error("Please enter your password");
+      return;
+    }
+    setDeletingAccount(true);
+    try {
+      await deleteAccount({
+        confirm: deleteConfirmText,
+        password: hasPassword ? deletePassword : null,
+      });
+      clearLocalSession();
+      toast.success("Account deleted");
+      navigate("/login");
+    } catch (err) {
+      const details = err?.response?.data?.details;
+      toast.error(details?.[0] || err?.response?.data?.message || "Could not delete account");
+    } finally {
+      setDeletingAccount(false);
     }
   };
 
@@ -341,14 +403,23 @@ export default function Settings() {
           </form>
         </section>
 
-        {/* Change Password Section */}
+        {/* Change / Set Password Section */}
         <section className="card p-5 sm:p-6 bg-[var(--surface)] border-[var(--border)] shadow-xl">
           <div className="flex items-center gap-2 pb-3 mb-5 border-b border-[var(--border)]">
             <Lock size={16} className="text-emerald-400" />
-            <h2 className="card-title text-sm font-semibold">Change Password</h2>
+            <h2 className="card-title text-sm font-semibold">
+              {hasPassword ? "Change Password" : "Set a password"}
+            </h2>
           </div>
 
+          {!hasPassword && (
+            <p className="text-xs text-[var(--text-2)] mb-4">
+              You signed in with Google and don&apos;t have a password yet. Setting one lets you also log in with email and password.
+            </p>
+          )}
+
           <form onSubmit={handleChangePassword} className="space-y-4">
+            {hasPassword && (
             <div>
               <label htmlFor="current-password" className="block text-xs font-medium text-[var(--text-2)] mb-1.5">
                 Current Password
@@ -373,6 +444,7 @@ export default function Settings() {
                 </button>
               </div>
             </div>
+            )}
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
@@ -385,8 +457,8 @@ export default function Settings() {
                     type={showNew ? "text" : "password"}
                     value={newPassword}
                     onChange={(e) => setNewPassword(e.target.value)}
-                    placeholder="At least 8 characters"
-                    minLength={8}
+                    placeholder={`At least ${MIN_PASSWORD_LENGTH} characters`}
+                    minLength={MIN_PASSWORD_LENGTH}
                     maxLength={72}
                     required
                     className="input text-xs sm:text-sm pr-10"
@@ -413,7 +485,7 @@ export default function Settings() {
                     value={confirmPassword}
                     onChange={(e) => setConfirmPassword(e.target.value)}
                     placeholder="Re-enter new password"
-                    minLength={8}
+                    minLength={MIN_PASSWORD_LENGTH}
                     maxLength={72}
                     required
                     className="input text-xs sm:text-sm pr-10"
@@ -436,14 +508,162 @@ export default function Settings() {
                 disabled={savingPassword}
                 className="btn btn-primary h-10 px-5 text-xs font-semibold"
               >
-                <Lock size={14} /> {savingPassword ? "Updating..." : "Update Password"}
+                <Lock size={14} /> {savingPassword ? "Saving..." : hasPassword ? "Update Password" : "Set Password"}
               </button>
             </div>
           </form>
         </section>
+
+        {/* Session & Data */}
+        <section className="card p-5 sm:p-6 bg-[var(--surface)] border-[var(--border)] shadow-xl">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 className="card-title text-sm font-semibold">Data &amp; Session</h2>
+              <p className="text-xs text-[var(--text-3)] mt-0.5">
+                Export your applications as JSON or sign out of this browser.
+              </p>
+            </div>
+            <div className="flex flex-wrap items-center gap-2.5">
+              <button
+                type="button"
+                onClick={handleExportJson}
+                disabled={exportingJson}
+                className="btn btn-ghost btn-sm text-xs font-semibold border border-[var(--border-strong)]"
+              >
+                <Download size={14} /> {exportingJson ? "Exporting..." : "Export my data (JSON)"}
+              </button>
+              <button
+                type="button"
+                onClick={() => logout()}
+                className="btn btn-ghost btn-sm text-xs font-semibold border border-[var(--border-strong)] hover:text-red-400"
+              >
+                <LogOut size={14} /> Log out
+              </button>
+            </div>
+          </div>
+        </section>
+
+        {/* Danger Zone */}
+        <section className="card p-5 sm:p-6 bg-[var(--surface)] border border-red-500/30 shadow-xl">
+          <div className="flex items-center gap-2 pb-3 mb-4 border-b border-red-500/20">
+            <AlertTriangle size={16} className="text-red-400" />
+            <h2 className="card-title text-sm font-semibold text-red-400">Danger zone</h2>
+          </div>
+
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <p className="text-xs font-semibold text-[var(--text)]">Delete my account</p>
+              <p className="text-xs text-[var(--text-3)] mt-0.5">
+                Permanently deletes your account, jobs, tags, attachments, and Gmail connection.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => {
+                setDeleteConfirmText("");
+                setDeletePassword("");
+                setShowDeleteModal(true);
+              }}
+              className="btn btn-sm bg-red-500/15 text-red-400 border border-red-500/30 hover:bg-red-500 hover:text-white font-semibold text-xs shrink-0"
+            >
+              <Trash2 size={14} /> Delete my account
+            </button>
+          </div>
+        </section>
+
+        <div className="flex items-center justify-center gap-4 text-xs text-[var(--text-3)] pb-4">
+          <Link to="/privacy" className="hover:text-[var(--text)] transition-colors">
+            Privacy Policy
+          </Link>
+          <span>·</span>
+          <Link to="/terms" className="hover:text-[var(--text)] transition-colors">
+            Terms of Service
+          </Link>
+        </div>
         </>
         )}
       </main>
+
+      {showDeleteModal && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-4"
+          onClick={() => !deletingAccount && setShowDeleteModal(false)}
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="delete-account-title"
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-md rounded-2xl bg-[var(--surface-2)] border border-red-500/30 p-6 shadow-2xl space-y-4"
+          >
+            <div className="flex items-start gap-3">
+              <div className="h-10 w-10 rounded-xl bg-red-500/15 border border-red-500/30 flex items-center justify-center text-red-400 shrink-0">
+                <AlertTriangle size={20} />
+              </div>
+              <div>
+                <h3 id="delete-account-title" className="text-base font-semibold text-white">
+                  Delete account permanently?
+                </h3>
+                <p className="text-xs text-[var(--text-2)] mt-1">
+                  This cannot be undone. All your applications, attachments, and Gmail connection will be erased.
+                </p>
+              </div>
+            </div>
+
+            <form onSubmit={handleDeleteAccount} className="space-y-3">
+              {hasPassword && (
+                <div>
+                  <label htmlFor="delete-password" className="block text-xs font-medium text-[var(--text-2)] mb-1">
+                    Current Password
+                  </label>
+                  <input
+                    id="delete-password"
+                    type="password"
+                    value={deletePassword}
+                    onChange={(e) => setDeletePassword(e.target.value)}
+                    placeholder="Enter your password"
+                    required
+                    className="input text-xs sm:text-sm"
+                  />
+                </div>
+              )}
+
+              <div>
+                <label htmlFor="delete-confirm" className="block text-xs font-medium text-[var(--text-2)] mb-1">
+                  Type <span className="font-mono font-bold text-red-400">DELETE</span> to confirm
+                </label>
+                <input
+                  id="delete-confirm"
+                  type="text"
+                  value={deleteConfirmText}
+                  onChange={(e) => setDeleteConfirmText(e.target.value)}
+                  placeholder="DELETE"
+                  required
+                  className="input text-xs sm:text-sm"
+                />
+              </div>
+
+              <div className="flex items-center justify-end gap-2.5 pt-2 border-t border-[var(--border)]">
+                <button
+                  type="button"
+                  disabled={deletingAccount}
+                  onClick={() => setShowDeleteModal(false)}
+                  className="btn btn-ghost btn-sm text-xs font-semibold"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={deletingAccount || deleteConfirmText !== "DELETE"}
+                  className="btn btn-sm bg-red-600 hover:bg-red-500 text-white font-semibold text-xs disabled:opacity-50"
+                >
+                  {deletingAccount ? "Deleting..." : "Permanently Delete"}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
     </>
   );
 }

@@ -37,6 +37,7 @@ class JobApplicationControllerTest {
         r.setName("User " + prefix);
         r.setEmail(prefix + "_" + System.nanoTime() + "@example.com");
         r.setPassword("SecurePass123");
+        r.setPrivacyAccepted(true);
         MvcResult res = mockMvc.perform(post("/api/v1/auth/register")
                         .contentType(MediaType.APPLICATION_JSON).content(objectMapper.writeValueAsString(r)))
                 .andExpect(status().isCreated()).andReturn();

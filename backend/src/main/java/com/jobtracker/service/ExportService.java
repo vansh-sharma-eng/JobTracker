@@ -1,5 +1,6 @@
 package com.jobtracker.service;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.jobtracker.entity.JobApplication;
 import com.jobtracker.repository.JobApplicationRepository;
 import lombok.RequiredArgsConstructor;
@@ -11,7 +12,9 @@ import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.PrintWriter;
 import java.nio.charset.StandardCharsets;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 
 @Service
@@ -19,6 +22,7 @@ import java.util.stream.Collectors;
 public class ExportService {
 
     private final JobApplicationRepository jobRepository;
+    private final ObjectMapper objectMapper;
 
     @Transactional(readOnly = true)
     public byte[] exportCsv(Long userId) {
@@ -45,6 +49,34 @@ public class ExportService {
             }
         }
         return out.toByteArray();
+    }
+
+    @Transactional(readOnly = true)
+    public byte[] exportJson(Long userId) {
+        Specification<JobApplication> spec = (root, query, cb) -> cb.equal(root.get("user").get("id"), userId);
+        List<Map<String, Object>> payload = jobRepository.findAll(spec).stream().map(job -> {
+            Map<String, Object> item = new LinkedHashMap<>();
+            item.put("id", job.getId());
+            item.put("companyName", job.getCompanyName());
+            item.put("role", job.getRole());
+            item.put("locationType", job.getLocationType().name());
+            item.put("salary", job.getSalary());
+            item.put("appliedDate", job.getAppliedDate());
+            item.put("status", job.getStatus().name());
+            item.put("source", job.getSource());
+            item.put("jobUrl", job.getJobUrl());
+            item.put("followUpDate", job.getFollowUpDate());
+            item.put("tags", job.getTags().stream().map(t -> t.getName()).toList());
+            item.put("notes", job.getNotes());
+            item.put("createdAt", job.getCreatedAt());
+            return item;
+        }).toList();
+
+        try {
+            return objectMapper.writerWithDefaultPrettyPrinter().writeValueAsBytes(payload);
+        } catch (IOException e) {
+            throw new IllegalStateException("Could not export JSON", e);
+        }
     }
 
     private String csv(String value) {

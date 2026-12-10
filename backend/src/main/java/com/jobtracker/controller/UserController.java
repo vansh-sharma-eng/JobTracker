@@ -1,6 +1,7 @@
 package com.jobtracker.controller;
 
 import com.jobtracker.dto.request.ChangePasswordRequest;
+import com.jobtracker.dto.request.DeleteAccountRequest;
 import com.jobtracker.dto.request.UpdateProfileRequest;
 import com.jobtracker.dto.response.UserResponse;
 import com.jobtracker.security.CurrentUser;
@@ -38,6 +39,12 @@ public class UserController {
     @PutMapping("/me/password")
     public ResponseEntity<Void> changePassword(@Valid @RequestBody ChangePasswordRequest request) {
         userService.changePassword(CurrentUser.id(), request);
+        return ResponseEntity.noContent().build();
+    }
+
+    @DeleteMapping("/me")
+    public ResponseEntity<Void> deleteAccount(@Valid @RequestBody DeleteAccountRequest request) {
+        userService.deleteAccount(CurrentUser.id(), request);
         return ResponseEntity.noContent().build();
     }
 

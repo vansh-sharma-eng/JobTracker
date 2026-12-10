@@ -17,6 +17,8 @@ const Analytics = lazy(() => import("./pages/Analytics"));
 const AiSuite = lazy(() => import("./pages/AiSuite"));
 const Tags = lazy(() => import("./pages/Tags"));
 const Settings = lazy(() => import("./pages/Settings"));
+const Privacy = lazy(() => import("./pages/Privacy"));
+const Terms = lazy(() => import("./pages/Terms"));
 
 const withSkeleton = (node, variant) => (
   <Suspense fallback={<PageSkeleton variant={variant} />}>{node}</Suspense>
@@ -30,14 +32,24 @@ const HomeGate = () => {
   return <Layout />;
 };
 
+const PublicOnlyRoute = ({ children }) => {
+  const { isAuthenticated } = useAuth();
+  if (isAuthenticated) {
+    return <Navigate to="/" replace />;
+  }
+  return children;
+};
+
 const App = () => {
   return (
     <ThemeProvider>
       <AuthProvider>
         <Routes>
-          {/* Public authentication routes */}
-          <Route path="/login" element={withSkeleton(<Login />, "auth")} />
-          <Route path="/register" element={withSkeleton(<Register />, "auth")} />
+          {/* Public authentication & legal routes */}
+          <Route path="/login" element={<PublicOnlyRoute>{withSkeleton(<Login />, "auth")}</PublicOnlyRoute>} />
+          <Route path="/register" element={<PublicOnlyRoute>{withSkeleton(<Register />, "auth")}</PublicOnlyRoute>} />
+          <Route path="/privacy" element={withSkeleton(<Privacy />, "auth")} />
+          <Route path="/terms" element={withSkeleton(<Terms />, "auth")} />
 
           {/* Home: Welcome page before login, Dashboard inside Layout after login */}
           <Route element={<HomeGate />}>

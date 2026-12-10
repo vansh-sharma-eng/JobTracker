@@ -29,6 +29,7 @@ class AuthControllerTest {
         register.setName("Test User");
         register.setEmail("testuser@example.com");
         register.setPassword("SecurePass123");
+        register.setPrivacyAccepted(true);
 
         mockMvc.perform(post("/api/v1/auth/register")
                         .contentType(MediaType.APPLICATION_JSON)
@@ -54,6 +55,7 @@ class AuthControllerTest {
         register.setName("Dup User");
         register.setEmail("dup@example.com");
         register.setPassword("SecurePass123");
+        register.setPrivacyAccepted(true);
 
         mockMvc.perform(post("/api/v1/auth/register")
                         .contentType(MediaType.APPLICATION_JSON)

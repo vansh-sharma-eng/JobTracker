@@ -39,7 +39,8 @@ public class TagController {
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<TagResponse> update(@PathVariable Long id, @RequestBody TagCreateRequest request) {
+    public ResponseEntity<TagResponse> update(@PathVariable Long id,
+                                              @jakarta.validation.Valid @RequestBody TagCreateRequest request) {
         return ResponseEntity.ok(tagService.update(CurrentUser.id(), id, request.getName(), request.getColor()));
     }
 

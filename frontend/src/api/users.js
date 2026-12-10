@@ -9,6 +9,9 @@ export const updateProfileName = (name) =>
 export const changePassword = (currentPassword, newPassword) =>
   client.put("/users/me/password", { currentPassword, newPassword }).then((res) => res.data);
 
+export const deleteAccount = (payload) =>
+  client.delete("/users/me", { data: payload }).then((res) => res.data);
+
 export const uploadProfileImage = (file) => {
   const formData = new FormData();
   formData.append("file", file);

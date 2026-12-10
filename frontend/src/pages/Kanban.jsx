@@ -17,6 +17,7 @@ import {
 import Header from "../components/Header";
 import { fetchJobs, updateJobStatus } from "../api/jobs";
 import { getGoogleCalendarLink } from "../api/integrations";
+import { useReminders } from "../context/useReminders";
 
 const COLUMNS = [
   {
@@ -77,6 +78,7 @@ const LOCATION_DOT = {
 };
 
 export default function Kanban() {
+  const { refreshReminders } = useReminders();
   const [board, setBoard] = useState(EMPTY_BOARD);
   const [loading, setLoading] = useState(true);
   const [draggedJobId, setDraggedJobId] = useState(null);
@@ -135,6 +137,7 @@ export default function Kanban() {
     try {
       await updateJobStatus(jobId, targetStatus);
       toast.success(`Moved to ${targetStatus.toLowerCase()}`);
+      refreshReminders();
     } catch {
       toast.error("Failed to update status");
       setBoard(previousBoard);

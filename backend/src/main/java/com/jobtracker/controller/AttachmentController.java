@@ -42,8 +42,12 @@ public class AttachmentController {
                                                                           @PathVariable Long attachmentId) {
         var payload = attachmentService.loadForDownload(CurrentUser.id(), jobId, attachmentId);
 
+        String safeName = payload.attachment().getFileName() == null
+                ? "attachment"
+                : payload.attachment().getFileName().replaceAll("[\\r\\n\"\\\\/]+", "_");
+
         ContentDisposition disposition = ContentDisposition.attachment()
-                .filename(payload.attachment().getFileName())
+                .filename(safeName)
                 .build();
 
         return ResponseEntity.ok()

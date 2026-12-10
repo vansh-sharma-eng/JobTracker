@@ -25,6 +25,7 @@ import {
   Compass
 } from "lucide-react";
 import Header from "../components/Header";
+import AnalyticsSkeleton from "../components/AnalyticsSkeleton";
 import { fetchAnalytics } from "../api/analytics";
 
 const STATUS_COLORS = {
@@ -76,19 +77,11 @@ const Analytics = () => {
   if (loading || !data) {
     return (
       <>
-        <Header 
-          title="Pipeline Intelligence & Analytics" 
-          subtitle="Real-time conversion metrics and ATS health" 
+        <Header
+          title="Analytics"
+          subtitle="Overview of your applications, response rates, and sources"
         />
-        <div className="p-8 max-w-7xl mx-auto space-y-6">
-          <div className="skeleton h-10 w-48 rounded-lg" />
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            {[...Array(4)].map((_, i) => (
-              <div key={i} className="skeleton h-28 rounded-2xl" />
-            ))}
-          </div>
-          <div className="skeleton h-64 rounded-2xl" />
-        </div>
+        <AnalyticsSkeleton />
       </>
     );
   }
@@ -145,63 +138,63 @@ const Analytics = () => {
         </div>
 
         {/* 4 KPI Metric Cards */}
-        <section aria-label="Key metrics" className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          <div className="card p-5 border-l-2 border-l-sky-400 bg-[var(--surface)]">
-            <div className="flex items-center justify-between">
-              <span className="text-[13px] font-medium text-[var(--text-2)]">
+        <section aria-label="Key metrics" className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+          <div className="card p-3 sm:p-5 border-l-2 border-l-sky-400 bg-[var(--surface)]">
+            <div className="flex items-center justify-between gap-1.5">
+              <span className="text-xs sm:text-[13px] font-medium text-[var(--text-2)] truncate">
                 Response rate
               </span>
-              <Users size={15} className="text-sky-400" />
+              <Users size={15} className="text-sky-400 shrink-0" />
             </div>
-            <div className="text-2xl font-semibold text-white mt-2 tabular-nums">
+            <div className="text-xl sm:text-2xl font-semibold text-white mt-2 tabular-nums">
               {data.responseRate ?? 0}%
             </div>
-            <p className="text-xs text-[var(--text-3)] mt-1">
+            <p className="hidden min-[400px]:block text-xs text-[var(--text-3)] mt-1">
               Moved past saved
             </p>
           </div>
 
-          <div className="card p-5 border-l-2 border-l-amber-400 bg-[var(--surface)]">
-            <div className="flex items-center justify-between">
-              <span className="text-[13px] font-medium text-[var(--text-2)]">
+          <div className="card p-3 sm:p-5 border-l-2 border-l-amber-400 bg-[var(--surface)]">
+            <div className="flex items-center justify-between gap-1.5">
+              <span className="text-xs sm:text-[13px] font-medium text-[var(--text-2)] truncate">
                 Interview rate
               </span>
-              <TrendingUp size={15} className="text-amber-400" />
+              <TrendingUp size={15} className="text-amber-400 shrink-0" />
             </div>
-            <div className="text-2xl font-semibold text-white mt-2 tabular-nums">
+            <div className="text-xl sm:text-2xl font-semibold text-white mt-2 tabular-nums">
               {data.interviewRate ?? 0}%
             </div>
-            <p className="text-xs text-[var(--text-3)] mt-1">
+            <p className="hidden min-[400px]:block text-xs text-[var(--text-3)] mt-1">
               Applied jobs reaching interview
             </p>
           </div>
 
-          <div className="card p-5 border-l-2 border-l-emerald-400 bg-[var(--surface)]">
-            <div className="flex items-center justify-between">
-              <span className="text-[13px] font-medium text-[var(--text-2)]">
+          <div className="card p-3 sm:p-5 border-l-2 border-l-emerald-400 bg-[var(--surface)]">
+            <div className="flex items-center justify-between gap-1.5">
+              <span className="text-xs sm:text-[13px] font-medium text-[var(--text-2)] truncate">
                 Offer rate
               </span>
-              <CheckCircle size={15} className="text-emerald-400" />
+              <CheckCircle size={15} className="text-emerald-400 shrink-0" />
             </div>
-            <div className="text-2xl font-semibold text-emerald-300 mt-2 tabular-nums">
+            <div className="text-xl sm:text-2xl font-semibold text-emerald-300 mt-2 tabular-nums">
               {data.offerRate ?? 0}%
             </div>
-            <p className="text-xs text-[var(--text-3)] mt-1">
+            <p className="hidden min-[400px]:block text-xs text-[var(--text-3)] mt-1">
               Interviews converted to offers
             </p>
           </div>
 
-          <div className="card p-5 border-l-2 border-l-rose-400 bg-[var(--surface)]">
-            <div className="flex items-center justify-between">
-              <span className="text-[13px] font-medium text-[var(--text-2)]">
+          <div className="card p-3 sm:p-5 border-l-2 border-l-rose-400 bg-[var(--surface)]">
+            <div className="flex items-center justify-between gap-1.5">
+              <span className="text-xs sm:text-[13px] font-medium text-[var(--text-2)] truncate">
                 No reply (14d+)
               </span>
-              <ArrowDownRight size={15} className="text-rose-400" />
+              <ArrowDownRight size={15} className="text-rose-400 shrink-0" />
             </div>
-            <div className="text-2xl font-semibold text-white mt-2 tabular-nums">
+            <div className="text-xl sm:text-2xl font-semibold text-white mt-2 tabular-nums">
               {data.ghostRate ?? 0}%
             </div>
-            <p className="text-xs text-[var(--text-3)] mt-1">
+            <p className="hidden min-[400px]:block text-xs text-[var(--text-3)] mt-1">
               No updates in 14+ days
             </p>
           </div>

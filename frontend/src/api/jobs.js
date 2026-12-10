@@ -40,3 +40,6 @@ export const downloadAttachment = (jobId, attachmentId) =>
 
 export const exportCsv = () =>
   client.get("/export/csv", { responseType: "blob" }).then((res) => res.data);
+
+export const exportJson = () =>
+  client.get("/export/json", { responseType: "blob" }).then((res) => res.data);

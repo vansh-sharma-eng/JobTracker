@@ -15,4 +15,6 @@ public class GoogleLoginRequest {
 
     @NotBlank(message = "Google ID token is required")
     private String idToken;
+
+    private boolean privacyAccepted;
 }

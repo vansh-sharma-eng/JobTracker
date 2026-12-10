@@ -17,6 +17,7 @@ import GoogleSignIn from "../components/GoogleSignIn";
 import { GOOGLE_ENABLED } from "../components/googleConfig";
 import { useAuth } from "../context/useAuth";
 import { useTheme } from "../context/useTheme";
+import { MIN_PASSWORD_LENGTH, validatePassword } from "../utils/passwordPolicy";
 
 const HERO_WORDS = ["Stop", "losing", "track", "of", "where", "you", "applied."];
 
@@ -61,6 +62,7 @@ export default function Welcome() {
   const [userInteracted, setUserInteracted] = useState(false);
   const [authMode, setAuthMode] = useState(null); // null | "login" | "register"
   const [form, setForm] = useState({ name: "", email: "", password: "" });
+  const [privacyAccepted, setPrivacyAccepted] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
 
@@ -97,14 +99,21 @@ export default function Welcome() {
     e.preventDefault();
     setError("");
 
-    if (authMode === "register" && form.password.length < 8) {
-      setError("Password must be at least 8 characters");
-      return;
+    if (authMode === "register") {
+      const pwError = validatePassword(form.password, { email: form.email, name: form.name });
+      if (pwError) {
+        setError(pwError);
+        return;
+      }
+      if (!privacyAccepted) {
+        setError("You must agree to the Privacy Policy and Terms");
+        return;
+      }
     }
 
     try {
       if (authMode === "register") {
-        await register(form.name, form.email, form.password);
+        await register(form.name, form.email, form.password, privacyAccepted);
         toast.success("Account created successfully!");
       } else {
         await login(form.email, form.password);
@@ -113,7 +122,9 @@ export default function Welcome() {
       setAuthMode(null);
       navigate("/");
     } catch (err) {
+      const details = err?.response?.data?.details;
       setError(
+        details?.[0] ||
         err?.response?.data?.message ||
         (authMode === "register" ? "Could not create account" : "Invalid email or password")
       );
@@ -121,15 +132,24 @@ export default function Welcome() {
   };
 
   const handleGoogleToken = async (idToken) => {
-    if (loading) return;
+    if (loading || (authMode === "register" && !privacyAccepted)) return;
     setError("");
     try {
-      await googleLogin({ idToken });
+      await googleLogin({
+        idToken,
+        privacyAccepted: authMode === "register" ? privacyAccepted : false,
+      });
       toast.success(authMode === "register" ? "Signed up with Google!" : "Signed in with Google!");
       setAuthMode(null);
-      navigate("/");
+      navigate("/", { replace: true });
     } catch (err) {
-      setError(err?.response?.data?.message || "Google sign-in failed");
+      const msg = err?.response?.data?.message || "Google sign-in failed";
+      if (authMode === "login" && msg.toLowerCase().includes("privacy")) {
+        setAuthMode("register");
+        setError("New Google account: please accept the Privacy Policy and Terms, then click Google sign-up.");
+      } else {
+        setError(msg);
+      }
     }
   };
 
@@ -294,6 +314,18 @@ export default function Welcome() {
         </section>
       </main>
 
+      <footer className="w-full max-w-5xl mx-auto px-5 sm:px-8 py-6 border-t border-[var(--border)] flex flex-wrap items-center justify-between gap-3 text-xs text-[var(--text-3)]">
+        <span>JobTracker</span>
+        <div className="flex items-center gap-4">
+          <Link to="/privacy" className="hover:text-[var(--text)] transition-colors">
+            Privacy Policy
+          </Link>
+          <Link to="/terms" className="hover:text-[var(--text)] transition-colors">
+            Terms of Service
+          </Link>
+        </div>
+      </footer>
+
       {/* Blurred Auth Modal Overlay (header stays visible above it) */}
       {authMode && (
         <div
@@ -431,15 +463,43 @@ export default function Welcome() {
                   required
                   value={form.password}
                   onChange={handleChange}
-                  placeholder={authMode === "register" ? "At least 8 characters" : "Enter your password"}
+                  placeholder={authMode === "register" ? `At least ${MIN_PASSWORD_LENGTH} characters` : "Enter your password"}
                   className="input h-9.5 text-sm"
                 />
               </div>
 
+              {authMode === "register" && (
+                <label className="flex items-start gap-2 text-xs text-[var(--text-2)] cursor-pointer select-none">
+                  <input
+                    type="checkbox"
+                    checked={privacyAccepted}
+                    onChange={(e) => {
+                      setPrivacyAccepted(e.target.checked);
+                      setError("");
+                    }}
+                    required
+                    className="mt-0.5 h-3.5 w-3.5 rounded border-[var(--border-strong)] accent-emerald-500 cursor-pointer"
+                  />
+                  <span>
+                    I agree to the{" "}
+                    <Link to="/privacy" className="text-emerald-400 hover:underline">
+                      Privacy Policy
+                    </Link>{" "}
+                    and{" "}
+                    <Link to="/terms" className="text-emerald-400 hover:underline">
+                      Terms &amp; Conditions
+                    </Link>{" "}
+                    <span className="block text-[11px] text-[var(--text-3)] mt-0.5">
+                      Explains why we collect your password (hashed) and Google info (sign-in &amp; optional read-only Gmail sync).
+                    </span>
+                  </span>
+                </label>
+              )}
+
               <button
                 type="submit"
-                disabled={loading}
-                className="btn btn-primary w-full h-9.5 text-sm font-semibold mt-1 cursor-pointer"
+                disabled={loading || (authMode === "register" && !privacyAccepted)}
+                className="btn btn-primary w-full h-9.5 text-sm font-semibold mt-1 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 {loading
                   ? authMode === "register"

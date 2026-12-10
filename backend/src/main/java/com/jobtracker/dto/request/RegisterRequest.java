@@ -1,5 +1,6 @@
 package com.jobtracker.dto.request;
 
+import jakarta.validation.constraints.AssertTrue;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
@@ -18,6 +19,9 @@ public class RegisterRequest {
     private String email;
 
     @NotBlank(message = "Password is required")
-    @Size(min = 8, max = 72, message = "Password must be 8 to 72 characters")
+    @Size(min = 10, max = 72, message = "Password must be 10 to 72 characters")
     private String password;
+
+    @AssertTrue(message = "You must agree to the Privacy Policy and Terms")
+    private boolean privacyAccepted;
 }

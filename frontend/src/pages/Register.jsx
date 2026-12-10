@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import toast from "react-hot-toast";
 import { Moon, Sun } from "lucide-react";
@@ -7,6 +7,7 @@ import { useTheme } from "../context/useTheme";
 import GoogleSignIn from "../components/GoogleSignIn";
 import BrandLogo from "../components/BrandLogo";
 import { GOOGLE_ENABLED } from "../components/googleConfig";
+import { MIN_PASSWORD_LENGTH, validatePassword } from "../utils/passwordPolicy";
 
 const Register = () => {
   const { register, googleLogin, loading } = useAuth();
@@ -14,8 +15,19 @@ const Register = () => {
   const navigate = useNavigate();
 
   const [form, setForm] = useState({ name: "", email: "", password: "" });
+  const [privacyAccepted, setPrivacyAccepted] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
+  const [slowWait, setSlowWait] = useState(false);
+
+  useEffect(() => {
+    if (!loading) {
+      setSlowWait(false);
+      return undefined;
+    }
+    const timer = setTimeout(() => setSlowWait(true), 3000);
+    return () => clearTimeout(timer);
+  }, [loading]);
 
   const handleChange = (e) => {
     setForm({ ...form, [e.target.name]: e.target.value });
@@ -26,25 +38,32 @@ const Register = () => {
     e.preventDefault();
     setError("");
 
-    if (form.password.length < 8) {
-      setError("Password must be at least 8 characters");
+    const pwError = validatePassword(form.password, { email: form.email, name: form.name });
+    if (pwError) {
+      setError(pwError);
+      return;
+    }
+
+    if (!privacyAccepted) {
+      setError("You must agree to the Privacy Policy and Terms");
       return;
     }
 
     try {
-      await register(form.name, form.email, form.password);
+      await register(form.name, form.email, form.password, privacyAccepted);
       toast.success("Account created successfully!");
       navigate("/");
     } catch (err) {
-      setError(err?.response?.data?.message || "Could not create account");
+      const details = err?.response?.data?.details;
+      setError(details?.[0] || err?.response?.data?.message || "Could not create account");
     }
   };
 
   const handleGoogleToken = async (idToken) => {
-    if (loading) return;
+    if (loading || !privacyAccepted) return;
     setError("");
     try {
-      await googleLogin({ idToken });
+      await googleLogin({ idToken, privacyAccepted });
       toast.success("Signed up with Google!");
       navigate("/");
     } catch (err) {
@@ -168,37 +187,80 @@ const Register = () => {
                 type={showPassword ? "text" : "password"}
                 name="password"
                 autoComplete="new-password"
+                minLength={MIN_PASSWORD_LENGTH}
+                maxLength={72}
                 required
                 value={form.password}
                 onChange={handleChange}
-                placeholder="At least 8 characters"
+                placeholder={`At least ${MIN_PASSWORD_LENGTH} characters`}
                 className="input h-9.5 text-sm"
               />
             </div>
 
+            <label className="flex items-start gap-2 text-xs text-[var(--text-2)] cursor-pointer select-none pt-0.5">
+              <input
+                type="checkbox"
+                checked={privacyAccepted}
+                onChange={(e) => {
+                  setPrivacyAccepted(e.target.checked);
+                  setError("");
+                }}
+                required
+                className="mt-0.5 h-3.5 w-3.5 rounded border-[var(--border-strong)] accent-emerald-500 cursor-pointer"
+              />
+              <span>
+                I agree to the{" "}
+                <Link to="/privacy" className="text-emerald-400 hover:underline">
+                  Privacy Policy
+                </Link>{" "}
+                and{" "}
+                <Link to="/terms" className="text-emerald-400 hover:underline">
+                  Terms &amp; Conditions
+                </Link>{" "}
+                <span className="block text-[11px] text-[var(--text-3)] mt-0.5">
+                  Explains why we collect your password (hashed for login) and Google account info (identity &amp; optional read-only Gmail sync).
+                </span>
+              </span>
+            </label>
+
             <button
               type="submit"
-              disabled={loading}
-              className="btn btn-primary w-full h-9.5 text-sm font-semibold mt-1 cursor-pointer"
+              disabled={loading || !privacyAccepted}
+              className="btn btn-primary w-full h-9.5 text-sm font-semibold mt-1 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {loading ? "Creating account..." : "Create account"}
             </button>
+
+            {loading && slowWait && (
+              <p className="text-[11px] text-center text-[var(--text-3)]">
+                Creating your account... this can take up to a minute on free hosting
+              </p>
+            )}
           </form>
 
           {GOOGLE_ENABLED && (
-            <div className="flex items-center gap-3 my-3.5">
-              <span className="h-px bg-[var(--border)] flex-1" />
-              <span className="text-[11px] text-[var(--text-3)]">or</span>
-              <span className="h-px bg-[var(--border)] flex-1" />
-            </div>
-          )}
+            <>
+              <div className="flex items-center gap-3 my-3.5">
+                <span className="h-px bg-[var(--border)] flex-1" />
+                <span className="text-[11px] text-[var(--text-3)]">or</span>
+                <span className="h-px bg-[var(--border)] flex-1" />
+              </div>
 
-          <GoogleSignIn
-            onToken={handleGoogleToken}
-            onError={setError}
-            text="signup_with"
-            variant="clean"
-          />
+              <div className={!privacyAccepted ? "opacity-50 pointer-events-none" : ""}>
+                <GoogleSignIn
+                  onToken={handleGoogleToken}
+                  onError={setError}
+                  text="signup_with"
+                  variant="clean"
+                />
+              </div>
+              {!privacyAccepted && (
+                <p className="text-[11px] text-center text-[var(--text-3)] mt-1.5">
+                  Accept the Privacy Policy and Terms to enable Google sign-up
+                </p>
+              )}
+            </>
+          )}
         </div>
       </main>
     </div>

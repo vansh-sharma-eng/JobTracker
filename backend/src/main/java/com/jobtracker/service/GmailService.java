@@ -167,6 +167,20 @@ public class GmailService {
         return getStatus(userId);
     }
 
+    @Transactional
+    public void revokeAndDisconnect(Long userId) {
+        connectionRepository.findByUserId(userId).ifPresent(conn -> {
+            try {
+                String token = secretBox.decrypt(conn.getRefreshTokenEnc());
+                gmailApi.revokeToken(token);
+            } catch (Exception e) {
+                log.debug("Could not revoke Gmail token for user {}: {}", userId, e.getMessage());
+            }
+        });
+        connectionRepository.deleteByUserId(userId);
+        processedRepository.deleteByUserId(userId);
+    }
+
     // ---------------- Real inbox scan ----------------
 
     public GmailSyncResultResponse scanInbox(Long userId) {

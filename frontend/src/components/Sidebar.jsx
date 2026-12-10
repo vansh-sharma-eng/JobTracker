@@ -23,36 +23,18 @@ const NAV = [
   { to: "/settings", label: "Settings", icon: SettingsIcon },
 ];
 
-const Sidebar = ({ mobileOpen, onMobileClose }) => {
-  const { user, logout } = useAuth();
+const Sidebar = () => {
+  const { logout } = useAuth();
   const { theme, toggleTheme } = useTheme();
   const navigate = useNavigate();
   const location = useLocation();
-  const initials = user?.name
-    ? user.name
-        .split(" ")
-        .map((p) => p[0])
-        .slice(0, 2)
-        .join("")
-        .toUpperCase()
-    : "JT";
 
   const goTo = (to) => {
     navigate(to);
-    onMobileClose?.();
   };
 
   return (
     <>
-      {/* Mobile Drawer Backdrop */}
-      {mobileOpen && (
-        <div
-          className="fixed inset-0 bg-black/75 backdrop-blur-sm z-40 md:hidden transition-opacity"
-          onClick={onMobileClose}
-          aria-hidden="true"
-        />
-      )}
-
       {/* Desktop: Slim Full-Height Left Rail (matching reference layout with present colors & fonts) */}
       <aside
         aria-label="Primary Navigation"
@@ -143,97 +125,6 @@ const Sidebar = ({ mobileOpen, onMobileClose }) => {
             <span className="pointer-events-none absolute left-full top-1/2 -translate-y-1/2 ml-3 px-2.5 py-1 rounded-lg bg-[var(--surface-2)] border border-[var(--border)] text-white text-xs font-medium whitespace-nowrap shadow-lg opacity-0 group-hover:opacity-100 transition-opacity duration-150 z-50">
               Log out
             </span>
-          </div>
-        </div>
-      </aside>
-
-      {/* Mobile Slide-out Drawer */}
-      <aside
-        aria-label="Mobile Navigation"
-        className={`md:hidden fixed top-0 bottom-0 left-0 z-50 w-[230px] flex flex-col justify-between p-3 backdrop-blur-xl border-r transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] shadow-2xl ${
-          mobileOpen ? "translate-x-0" : "-translate-x-full"
-        }`}
-        style={{
-          background: "var(--sidebar)",
-          borderColor: "var(--border)",
-        }}
-      >
-        <div>
-          <div className="h-12 flex items-center px-2 mb-5">
-            <div className="flex items-center gap-2.5">
-              <BrandLogo size={30} />
-              <span className="text-[17px] font-semibold tracking-tight text-[#f4f5f7] leading-none">
-                JobTracker
-              </span>
-            </div>
-          </div>
-
-          <nav className="flex flex-col gap-1">
-            {NAV.map(({ to, label, icon: Icon, end }) => {
-              const isActive = end
-                ? location.pathname === to
-                : location.pathname.startsWith(to);
-              return (
-                <button
-                  key={to}
-                  type="button"
-                  onClick={() => goTo(to)}
-                  className={`nav-link w-full text-left ${isActive ? "active" : ""}`}
-                >
-                  <Icon size={18} className="shrink-0" />
-                  <span className="flex-1 truncate text-[13.5px]">{label}</span>
-                </button>
-              );
-            })}
-          </nav>
-        </div>
-
-        <div className="pt-3 border-t border-[var(--border)] space-y-2">
-          <button
-            type="button"
-            onClick={toggleTheme}
-            className="nav-link w-full text-left"
-          >
-            {theme === "dark" ? <Sun size={17} className="shrink-0 text-amber-400" /> : <Moon size={17} className="shrink-0 text-emerald-500" />}
-            <span className="flex-1 truncate text-[13.5px]">
-              {theme === "dark" ? "Light mode" : "Dark mode"}
-            </span>
-          </button>
-
-          <div className="sidebar-user-card bg-[var(--surface)] border border-[var(--border)] p-2">
-            <button
-              type="button"
-              onClick={() => goTo("/settings")}
-              className="flex items-center min-w-0 flex-1 text-left cursor-pointer"
-            >
-              <div className="h-8 w-8 rounded-full flex items-center justify-center text-xs font-semibold shrink-0 bg-emerald-500/10 text-emerald-300 border border-emerald-500/25 overflow-hidden">
-                {user?.profileImageUrl ? (
-                  <img
-                    src={user.profileImageUrl}
-                    alt={user?.name || "User"}
-                    className="h-full w-full object-cover"
-                  />
-                ) : (
-                  initials
-                )}
-              </div>
-              <div className="min-w-0 flex-1 ml-1.5">
-                <p className="text-xs font-semibold text-white truncate leading-tight">
-                  {user?.name || "Candidate"}
-                </p>
-                <p className="caption text-[11px] truncate text-[var(--text-3)]">
-                  {user?.email || "active session"}
-                </p>
-              </div>
-            </button>
-            <button
-              onClick={logout}
-              aria-label="Log out"
-              title="Log out"
-              className="btn btn-ghost btn-icon btn-sm hover:!text-red-400 shrink-0 ml-auto"
-            >
-              <LogOut size={15} />
-            </button>
           </div>
         </div>
       </aside>

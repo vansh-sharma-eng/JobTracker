@@ -35,6 +35,7 @@ class ReminderAndGmailControllerTest {
         register.setName("Integration Tester");
         register.setEmail(email);
         register.setPassword("SecurePass123");
+        register.setPrivacyAccepted(true);
 
         MvcResult result = mockMvc.perform(post("/api/v1/auth/register")
                         .contentType(MediaType.APPLICATION_JSON)

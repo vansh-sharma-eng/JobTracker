@@ -6,11 +6,14 @@ import com.jobtracker.dto.response.AuthResponse;
 import com.jobtracker.dto.response.UserResponse;
 import com.jobtracker.entity.RefreshToken;
 import com.jobtracker.entity.User;
+import com.jobtracker.exception.BadRequestException;
 import com.jobtracker.exception.DuplicateResourceException;
 import com.jobtracker.exception.ResourceNotFoundException;
 import com.jobtracker.repository.RefreshTokenRepository;
 import com.jobtracker.repository.UserRepository;
 import com.jobtracker.security.JwtService;
+import com.jobtracker.security.LoginAttemptService;
+import com.jobtracker.security.PasswordPolicy;
 import com.jobtracker.security.UserPrincipal;
 import lombok.RequiredArgsConstructor;
 import org.springframework.scheduling.annotation.Scheduled;
@@ -38,21 +41,27 @@ public class AuthService {
     private final AuthenticationManager authenticationManager;
     private final JwtService jwtService;
     private final GoogleTokenVerifier googleTokenVerifier;
+    private final LoginAttemptService loginAttemptService;
 
     private static final long REUSE_GRACE_SECONDS = 30;
 
     @Transactional
     public AuthResponse register(RegisterRequest request) {
         String email = request.getEmail().toLowerCase().trim();
+        String name = request.getName().trim();
+
+        PasswordPolicy.validate(request.getPassword(), email, name);
 
         if (userRepository.existsByEmail(email)) {
             throw new DuplicateResourceException("An account with this email already exists");
         }
 
         User user = User.builder()
-                .name(request.getName().trim())
+                .name(name)
                 .email(email)
                 .passwordHash(passwordEncoder.encode(request.getPassword()))
+                .passwordSet(true)
+                .privacyAcceptedAt(LocalDateTime.now())
                 .role(User.Role.USER)
                 .build();
 
@@ -64,8 +73,19 @@ public class AuthService {
     public AuthResponse login(LoginRequest request) {
         String email = request.getEmail().toLowerCase().trim();
 
-        authenticationManager.authenticate(
-                new UsernamePasswordAuthenticationToken(email, request.getPassword()));
+        if (loginAttemptService.isLocked(email)) {
+            throw new BadCredentialsException("Invalid email or password");
+        }
+
+        try {
+            authenticationManager.authenticate(
+                    new UsernamePasswordAuthenticationToken(email, request.getPassword()));
+        } catch (BadCredentialsException e) {
+            loginAttemptService.recordFailure(email);
+            throw e;
+        }
+
+        loginAttemptService.reset(email);
 
         User user = userRepository.findByEmail(email)
                 .orElseThrow(() -> new ResourceNotFoundException("User not found"));
@@ -78,14 +98,21 @@ public class AuthService {
         GoogleTokenVerifier.GoogleIdentity identity = googleTokenVerifier.verify(request.getIdToken());
         String normalizedEmail = identity.email().toLowerCase().trim();
 
-        // auto-create user on first google login
-        User user = userRepository.findByEmail(normalizedEmail)
-                .orElseGet(() -> userRepository.save(User.builder()
-                        .name(identity.name().trim())
-                        .email(normalizedEmail)
-                        .passwordHash(passwordEncoder.encode(java.util.UUID.randomUUID().toString()))
-                        .role(User.Role.USER)
-                        .build()));
+        User user = userRepository.findByEmail(normalizedEmail).orElse(null);
+        if (user == null) {
+            if (!request.isPrivacyAccepted()) {
+                throw new BadRequestException("You must agree to the Privacy Policy and Terms");
+            }
+            // auto-create user on first google login with a random non-usable password hash
+            user = userRepository.save(User.builder()
+                    .name(identity.name().trim())
+                    .email(normalizedEmail)
+                    .passwordHash(passwordEncoder.encode(java.util.UUID.randomUUID().toString()))
+                    .passwordSet(false)
+                    .privacyAcceptedAt(LocalDateTime.now())
+                    .role(User.Role.USER)
+                    .build());
+        }
 
         return issueTokens(user);
     }

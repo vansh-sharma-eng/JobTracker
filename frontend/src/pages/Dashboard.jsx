@@ -8,8 +8,10 @@ import FilterTabs from "../components/FilterTabs";
 import AddJobModal from "../components/AddJobForm";
 import { fetchJobs, fetchStats, createJob, updateJob, updateJobStatus, deleteJob, exportCsv } from "../api/jobs";
 import { useDebounce } from "../hooks/useDebounce";
+import { useReminders } from "../context/useReminders";
 
 const Dashboard = () => {
+  const { refreshReminders } = useReminders();
   const [openModal, setOpenModal] = useState(false);
   const [editingJob, setEditingJob] = useState(null);
 
@@ -82,6 +84,7 @@ const Dashboard = () => {
     }
     loadJobs();
     loadStats();
+    refreshReminders();
   };
 
   const handleStatusChange = async (id, newStatus) => {
@@ -90,6 +93,7 @@ const Dashboard = () => {
       await updateJobStatus(id, newStatus);
       toast.success(`Moved to ${newStatus.toLowerCase()}`);
       loadStats();
+      refreshReminders();
     } catch {
       toast.error("Could not update status");
       loadJobs();
@@ -103,6 +107,7 @@ const Dashboard = () => {
       toast.success("Application removed");
       loadJobs();
       loadStats();
+      refreshReminders();
     } catch {
       toast.error("Could not delete application");
     }
@@ -157,7 +162,7 @@ const Dashboard = () => {
 
       <main className="flex-1 p-4 sm:p-6 lg:p-8 space-y-6 max-w-[1600px] w-full mx-auto">
         {/* KPI Metric Overview */}
-        <section aria-label="Key Performance Indicators" className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+        <section aria-label="Key Performance Indicators" className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
           <StatsSection
             Nocard={stats?.totalApplied ?? stats?.totalApplications ?? 0}
             interview={stats?.interview ?? counts.INTERVIEW ?? 0}
