@@ -67,7 +67,7 @@ export default function Privacy() {
             <h2 className="text-base font-semibold text-[var(--text)]">4. Contact</h2>
             <p>
               For privacy questions or data requests, contact:{" "}
-              <span className="font-mono text-xs text-[var(--text)]">[privacy@example.com]</span>
+              <span className="font-mono text-xs text-[var(--text)]">vanshsharmas92005@gmail.com</span>
             </p>
           </section>
         </div>
