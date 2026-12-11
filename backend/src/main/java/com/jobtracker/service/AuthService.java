@@ -14,6 +14,7 @@ import com.jobtracker.exception.RateLimitException;
 import com.jobtracker.exception.ResourceNotFoundException;
 import com.jobtracker.repository.PasswordResetCodeRepository;
 import com.jobtracker.repository.RefreshTokenRepository;
+import com.jobtracker.repository.UserAvatarRepository;
 import com.jobtracker.repository.UserRepository;
 import com.jobtracker.security.JwtService;
 import com.jobtracker.security.LoginAttemptService;
@@ -53,6 +54,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 public class AuthService {
 
     private final UserRepository userRepository;
+    private final UserAvatarRepository userAvatarRepository;
     private final RefreshTokenRepository refreshTokenRepository;
     private final PasswordResetCodeRepository passwordResetCodeRepository;
     private final PasswordEncoder passwordEncoder;
@@ -300,7 +302,7 @@ public class AuthService {
                 .accessToken(accessToken)
                 .refreshToken(refreshToken)
                 .tokenType("Bearer")
-                .user(UserResponse.from(user))
+                .user(UserResponse.from(user, userAvatarRepository.findById(user.getId()).orElse(null)))
                 .build();
     }
 

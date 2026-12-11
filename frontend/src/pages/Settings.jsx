@@ -5,25 +5,61 @@ import { AlertTriangle, Camera, Download, Eye, EyeOff, Lock, LogOut, Save, Trash
 import Header from "../components/Header";
 import GoogleSignIn from "../components/GoogleSignIn";
 import { useAuth } from "../context/useAuth";
+import { useAvatarUrl } from "../hooks/useAvatarUrl";
 import {
   changePassword,
   deleteAccount,
-  deleteProfileImage,
+  deleteAvatar,
   getProfile,
   setPassword,
   updateProfileName,
-  uploadProfileImage,
+  uploadAvatar,
 } from "../api/users";
 import { exportJson } from "../api/jobs";
 import { MIN_PASSWORD_LENGTH, validatePassword } from "../utils/passwordPolicy";
 
 const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
+const AVATAR_SIZE = 256;
 const ALLOWED_IMAGE_TYPES = new Set([
   "image/png",
   "image/jpeg",
   "image/webp",
   "image/gif",
 ]);
+
+function toSquareJpeg(file) {
+  return new Promise((resolve) => {
+    const img = new Image();
+    const url = URL.createObjectURL(file);
+    img.onload = () => {
+      URL.revokeObjectURL(url);
+      const size = Math.min(img.width, img.height);
+      const sx = (img.width - size) / 2;
+      const sy = (img.height - size) / 2;
+      const canvas = document.createElement("canvas");
+      canvas.width = AVATAR_SIZE;
+      canvas.height = AVATAR_SIZE;
+      const ctx = canvas.getContext("2d");
+      if (!ctx) {
+        resolve(file);
+        return;
+      }
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, AVATAR_SIZE, AVATAR_SIZE);
+      ctx.drawImage(img, sx, sy, size, size, 0, 0, AVATAR_SIZE, AVATAR_SIZE);
+      canvas.toBlob(
+        (blob) => resolve(blob || file),
+        "image/jpeg",
+        0.9
+      );
+    };
+    img.onerror = () => {
+      URL.revokeObjectURL(url);
+      resolve(file);
+    };
+    img.src = url;
+  });
+}
 
 export default function Settings() {
   const { user, updateUser, applyAuthResponse, logout, clearLocalSession } = useAuth();
@@ -90,7 +126,8 @@ export default function Settings() {
         .toUpperCase()
     : "JT";
 
-  const avatarSrc = previewUrl || user?.profileImageUrl || null;
+  const storedAvatarUrl = useAvatarUrl(user?.hasAvatar, user?.avatarVersion);
+  const avatarSrc = previewUrl || storedAvatarUrl || null;
 
   const handleFileChange = (e) => {
     const file = e.target.files?.[0];
@@ -116,7 +153,8 @@ export default function Settings() {
     if (!selectedFile) return;
     setUploadingImage(true);
     try {
-      const updated = await uploadProfileImage(selectedFile);
+      const prepared = await toSquareJpeg(selectedFile);
+      const updated = await uploadAvatar(prepared);
       updateUser(updated);
       setSelectedFile(null);
       if (previewUrl) {
@@ -135,7 +173,7 @@ export default function Settings() {
   const handleRemoveImage = async () => {
     setRemovingImage(true);
     try {
-      const updated = await deleteProfileImage();
+      const updated = await deleteAvatar();
       updateUser(updated);
       setSelectedFile(null);
       if (previewUrl) {
@@ -354,11 +392,11 @@ export default function Settings() {
                   </button>
                 )}
 
-                {(user?.profileImageUrl || selectedFile) && (
+                {(user?.hasAvatar || selectedFile) && (
                   <button
                     type="button"
                     onClick={() => {
-                      if (selectedFile && !user?.profileImageUrl) {
+                      if (selectedFile && !user?.hasAvatar) {
                         setSelectedFile(null);
                         if (previewUrl) {
                           URL.revokeObjectURL(previewUrl);

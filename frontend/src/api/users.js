@@ -15,11 +15,14 @@ export const setPassword = (newPassword, googleIdToken) =>
 export const deleteAccount = (payload) =>
   client.delete("/users/me", { data: payload }).then((res) => res.data);
 
-export const uploadProfileImage = (file) => {
+export const uploadAvatar = (file) => {
   const formData = new FormData();
-  formData.append("file", file);
-  return client.post("/users/me/profile-image", formData).then((res) => res.data);
+  formData.append("file", file, "avatar.jpg");
+  return client.post("/users/me/avatar", formData).then((res) => res.data);
 };
 
-export const deleteProfileImage = () =>
-  client.delete("/users/me/profile-image").then((res) => res.data);
+export const fetchAvatarBlob = () =>
+  client.get("/users/me/avatar", { responseType: "blob" }).then((res) => res.data);
+
+export const deleteAvatar = () =>
+  client.delete("/users/me/avatar").then((res) => res.data);

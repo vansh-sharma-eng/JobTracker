@@ -33,10 +33,11 @@ vi.mock("../api/users", () => ({
   changePassword: vi.fn(),
   setPassword: vi.fn(),
   deleteAccount: vi.fn(),
-  deleteProfileImage: vi.fn(),
+  deleteAvatar: vi.fn(),
+  fetchAvatarBlob: vi.fn(),
   getProfile: vi.fn(() => Promise.resolve(mockUser)),
   updateProfileName: vi.fn(),
-  uploadProfileImage: vi.fn(),
+  uploadAvatar: vi.fn(),
 }));
 
 vi.mock("../api/jobs", () => ({

@@ -18,6 +18,7 @@ import GmailSyncModal from "./GmailSyncModal";
 import { useAuth } from "../context/useAuth";
 import { useTheme } from "../context/useTheme";
 import { useReminders } from "../context/useReminders";
+import { useAvatarUrl } from "../hooks/useAvatarUrl";
 
 const Header = ({
   onAddClick,
@@ -36,6 +37,7 @@ const Header = ({
   const { reminders, refreshReminders, dismissReminder, dismissAll } = useReminders();
   const { user, logout } = useAuth();
   const { theme, toggleTheme } = useTheme();
+  const avatarUrl = useAvatarUrl(user?.hasAvatar, user?.avatarVersion);
   const navigate = useNavigate();
 
   const initials = user?.name
@@ -228,9 +230,9 @@ const Header = ({
               aria-expanded={showMobileMenu}
               className="h-8 w-8 rounded-full flex items-center justify-center text-xs font-semibold bg-emerald-500/10 text-emerald-300 border border-emerald-500/25 overflow-hidden cursor-pointer hover:border-emerald-400/50 transition-colors shrink-0"
             >
-              {user?.profileImageUrl ? (
+              {avatarUrl ? (
                 <img
-                  src={user.profileImageUrl}
+                  src={avatarUrl}
                   alt={user?.name || "User"}
                   className="h-full w-full object-cover"
                 />
@@ -287,9 +289,9 @@ const Header = ({
             aria-label="Open profile settings"
             className="hidden md:flex h-8 w-8 rounded-full items-center justify-center text-xs font-semibold bg-emerald-500/10 text-emerald-300 border border-emerald-500/25 overflow-hidden cursor-pointer hover:border-emerald-400/50 transition-colors shrink-0"
           >
-            {user?.profileImageUrl ? (
+            {avatarUrl ? (
               <img
-                src={user.profileImageUrl}
+                src={avatarUrl}
                 alt={user?.name || "User"}
                 className="h-full w-full object-cover"
               />

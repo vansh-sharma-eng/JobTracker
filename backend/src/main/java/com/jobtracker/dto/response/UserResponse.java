@@ -1,6 +1,7 @@
 package com.jobtracker.dto.response;
 
 import com.jobtracker.entity.User;
+import com.jobtracker.entity.UserAvatar;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -15,23 +16,22 @@ public class UserResponse {
     private String name;
     private String email;
     private String role;
-    private String profileImageUrl;
+    private boolean hasAvatar;
+    private Long avatarVersion;
     private boolean hasPassword;
 
     public static UserResponse from(User user) {
-        String imageUrl = null;
-        if (user.getProfileImagePath() != null && !user.getProfileImagePath().isBlank()) {
-            String path = user.getProfileImagePath();
-            int slash = path.lastIndexOf('/');
-            String fileName = slash >= 0 ? path.substring(slash + 1) : path;
-            imageUrl = "/api/v1/users/profile-images/" + fileName;
-        }
+        return from(user, null);
+    }
+
+    public static UserResponse from(User user, UserAvatar avatar) {
         return UserResponse.builder()
                 .id(user.getId())
                 .name(user.getName())
                 .email(user.getEmail())
                 .role(user.getRole().name())
-                .profileImageUrl(imageUrl)
+                .hasAvatar(avatar != null)
+                .avatarVersion(avatar != null && avatar.getUpdatedAt() != null ? avatar.getUpdatedAt().toEpochMilli() : null)
                 .hasPassword(user.isPasswordSet())
                 .build();
     }
