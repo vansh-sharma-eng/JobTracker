@@ -9,7 +9,7 @@ JobTracker is a web app for keeping track of job applications. Applications live
 - Per-application notes, tags, file attachments and a status timeline
 - Follow-up reminders, with a daily email digest if SMTP is configured, and calendar links for interviews
 - CSV export of all applications
-- Sign in with email and password, or with Google
+- Sign in with email and password, or with Google (Google accounts can also set a password later in Settings after re-verifying with Google)
 - AI tools: resume match score, cover letter, interview questions, and a parser that turns a pasted job posting into a new application
 - Gmail scan (read-only) that detects interview, offer and rejection emails and updates the matching application
 - Chrome extension that saves a posting with one click

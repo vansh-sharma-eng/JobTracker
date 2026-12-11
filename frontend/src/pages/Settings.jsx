@@ -3,12 +3,14 @@ import { Link, useNavigate } from "react-router-dom";
 import toast from "react-hot-toast";
 import { AlertTriangle, Camera, Download, Eye, EyeOff, Lock, LogOut, Save, Trash2, Upload, User as UserIcon } from "lucide-react";
 import Header from "../components/Header";
+import GoogleSignIn from "../components/GoogleSignIn";
 import { useAuth } from "../context/useAuth";
 import {
   changePassword,
   deleteAccount,
   deleteProfileImage,
   getProfile,
+  setPassword,
   updateProfileName,
   uploadProfileImage,
 } from "../api/users";
@@ -182,15 +184,40 @@ export default function Settings() {
     }
     setSavingPassword(true);
     try {
-      await changePassword(hasPassword ? currentPassword : "", newPassword);
-      updateUser({ hasPassword: true });
+      await changePassword(currentPassword, newPassword);
       setCurrentPassword("");
       setNewPassword("");
       setConfirmPassword("");
-      toast.success(hasPassword ? "Password updated successfully" : "Password set successfully");
+      toast.success("Password updated successfully");
     } catch (err) {
       const details = err?.response?.data?.details;
       toast.error(details?.[0] || err?.response?.data?.message || "Could not update password");
+    } finally {
+      setSavingPassword(false);
+    }
+  };
+
+  const handleSetPasswordWithGoogle = async (googleIdToken) => {
+    const pwError = validatePassword(newPassword, { email: user?.email, name: user?.name });
+    if (pwError) {
+      toast.error(pwError);
+      return;
+    }
+    if (newPassword !== confirmPassword) {
+      toast.error("New passwords do not match");
+      return;
+    }
+    setSavingPassword(true);
+    try {
+      await setPassword(newPassword, googleIdToken);
+      const profile = await getProfile();
+      updateUser(profile);
+      setNewPassword("");
+      setConfirmPassword("");
+      toast.success("Password set");
+    } catch (err) {
+      const details = err?.response?.data?.details;
+      toast.error(details?.[0] || err?.response?.data?.message || "Could not set password");
     } finally {
       setSavingPassword(false);
     }
@@ -414,7 +441,7 @@ export default function Settings() {
 
           {!hasPassword && (
             <p className="text-xs text-[var(--text-2)] mb-4">
-              You signed in with Google and don&apos;t have a password yet. Setting one lets you also log in with email and password.
+              You signed up with Google. Set a password to also log in with your email.
             </p>
           )}
 
@@ -503,13 +530,23 @@ export default function Settings() {
             </div>
 
             <div className="flex justify-end pt-1">
-              <button
-                type="submit"
-                disabled={savingPassword}
-                className="btn btn-primary h-10 px-5 text-xs font-semibold"
-              >
-                <Lock size={14} /> {savingPassword ? "Saving..." : hasPassword ? "Update Password" : "Set Password"}
-              </button>
+              {hasPassword ? (
+                <button
+                  type="submit"
+                  disabled={savingPassword}
+                  className="btn btn-primary h-10 px-5 text-xs font-semibold"
+                >
+                  <Lock size={14} /> {savingPassword ? "Saving..." : "Update Password"}
+                </button>
+              ) : (
+                <div className="w-full sm:w-auto sm:min-w-64">
+                  <GoogleSignIn
+                    onToken={handleSetPasswordWithGoogle}
+                    onError={(msg) => toast.error(msg || "Could not load Google sign-in")}
+                    label={savingPassword ? "Saving..." : "Verify with Google and save"}
+                  />
+                </div>
+              )}
             </div>
           </form>
         </section>

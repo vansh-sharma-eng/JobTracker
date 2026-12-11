@@ -47,7 +47,7 @@ public class RateLimitFilter extends OncePerRequestFilter {
         String bucket = null;
         int limit = 0;
 
-        if (uri.startsWith("/api/v1/auth/")) {
+        if (uri.startsWith("/api/v1/auth/") || uri.equals("/api/v1/users/me/set-password")) {
             bucket = "auth:" + uri;
             limit = maxRequests;
         } else if (uri.startsWith("/api/v1/ai/")) {

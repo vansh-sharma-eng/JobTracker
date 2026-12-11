@@ -2,6 +2,7 @@ package com.jobtracker.service;
 
 import com.jobtracker.dto.request.ChangePasswordRequest;
 import com.jobtracker.dto.request.DeleteAccountRequest;
+import com.jobtracker.dto.request.SetPasswordRequest;
 import com.jobtracker.dto.request.UpdateProfileRequest;
 import com.jobtracker.dto.response.UserResponse;
 import com.jobtracker.entity.Attachment;
@@ -35,6 +36,7 @@ public class UserService {
     private final PasswordEncoder passwordEncoder;
     private final FileStorageService fileStorageService;
     private final GmailService gmailService;
+    private final GoogleTokenVerifier googleTokenVerifier;
 
     @Transactional(readOnly = true)
     public UserResponse getProfile(Long userId) {
@@ -52,11 +54,30 @@ public class UserService {
     @Transactional
     public void changePassword(Long userId, ChangePasswordRequest request) {
         User user = findUser(userId);
+        if (!user.isPasswordSet()) {
+            throw new BadRequestException("No password is set yet. Use the set-password endpoint with Google verification.");
+        }
+        if (request.getCurrentPassword() == null || request.getCurrentPassword().isBlank()
+                || !passwordEncoder.matches(request.getCurrentPassword(), user.getPasswordHash())) {
+            throw new BadRequestException("Current password is incorrect");
+        }
+        PasswordPolicy.validate(request.getNewPassword(), user.getEmail(), user.getName());
+        user.setPasswordHash(passwordEncoder.encode(request.getNewPassword()));
+        user.setPasswordSet(true);
+        userRepository.save(user);
+        refreshTokenRepository.revokeAllForUser(userId, LocalDateTime.now());
+    }
+
+    @Transactional
+    public void setPassword(Long userId, SetPasswordRequest request) {
+        User user = findUser(userId);
         if (user.isPasswordSet()) {
-            if (request.getCurrentPassword() == null || request.getCurrentPassword().isBlank()
-                    || !passwordEncoder.matches(request.getCurrentPassword(), user.getPasswordHash())) {
-                throw new BadRequestException("Current password is incorrect");
-            }
+            throw new BadRequestException("Password is already set. Use the change-password endpoint instead.");
+        }
+        GoogleTokenVerifier.GoogleIdentity identity = googleTokenVerifier.verify(request.getGoogleIdToken());
+        String verifiedEmail = identity.email().toLowerCase().trim();
+        if (!verifiedEmail.equals(user.getEmail().toLowerCase().trim())) {
+            throw new BadRequestException("Google account does not match your signed-in email");
         }
         PasswordPolicy.validate(request.getNewPassword(), user.getEmail(), user.getName());
         user.setPasswordHash(passwordEncoder.encode(request.getNewPassword()));
