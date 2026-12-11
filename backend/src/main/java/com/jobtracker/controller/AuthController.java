@@ -1,8 +1,10 @@
 package com.jobtracker.controller;
 
+import com.jobtracker.dto.request.ForgotPasswordRequest;
 import com.jobtracker.dto.request.LoginRequest;
 import com.jobtracker.dto.request.RefreshTokenRequest;
 import com.jobtracker.dto.request.RegisterRequest;
+import com.jobtracker.dto.request.ResetPasswordRequest;
 import com.jobtracker.dto.response.AuthResponse;
 import com.jobtracker.security.CurrentUser;
 import com.jobtracker.service.AuthService;
@@ -34,6 +36,18 @@ public class AuthController {
     @PostMapping("/google")
     public ResponseEntity<AuthResponse> googleLogin(@Valid @RequestBody com.jobtracker.dto.request.GoogleLoginRequest request) {
         return ResponseEntity.ok(authService.googleLogin(request));
+    }
+
+    @PostMapping("/forgot-password")
+    public ResponseEntity<java.util.Map<String, String>> forgotPassword(@Valid @RequestBody ForgotPasswordRequest request) {
+        String message = authService.forgotPassword(request.getEmail());
+        return ResponseEntity.ok(java.util.Map.of("message", message));
+    }
+
+    @PostMapping("/reset-password")
+    public ResponseEntity<Void> resetPassword(@Valid @RequestBody ResetPasswordRequest request) {
+        authService.resetPassword(request);
+        return ResponseEntity.noContent().build();
     }
 
     @PostMapping("/refresh")

@@ -31,10 +31,17 @@ public class RateLimitFilter extends OncePerRequestFilter {
     @org.springframework.beans.factory.annotation.Value("${app.rate-limit.api-max-requests:120}")
     private int apiMaxRequests = 120;
 
+    @org.springframework.beans.factory.annotation.Value("${app.rate-limit.forgot-password-ip-per-hour:5}")
+    private int forgotPasswordIpPerHour = 5;
+
+    @org.springframework.beans.factory.annotation.Value("${app.rate-limit.reset-password-ip-per-hour:10}")
+    private int resetPasswordIpPerHour = 10;
+
     @org.springframework.beans.factory.annotation.Value("${app.rate-limit.trust-proxy:false}")
     private boolean trustProxy = false;
 
     private static final long WINDOW_MILLIS = 60_000L; // 1 minute window
+    private static final long HOUR_MILLIS = 3_600_000L; // 1 hour window
 
     private final ConcurrentMap<String, Window> windows = new ConcurrentHashMap<>();
 
@@ -46,8 +53,17 @@ public class RateLimitFilter extends OncePerRequestFilter {
         String uri = request.getRequestURI();
         String bucket = null;
         int limit = 0;
+        long windowMillis = WINDOW_MILLIS;
 
-        if (uri.startsWith("/api/v1/auth/") || uri.equals("/api/v1/users/me/set-password")) {
+        if (uri.equals("/api/v1/auth/forgot-password")) {
+            bucket = "auth:forgot-password";
+            limit = forgotPasswordIpPerHour;
+            windowMillis = HOUR_MILLIS;
+        } else if (uri.equals("/api/v1/auth/reset-password")) {
+            bucket = "auth:reset-password";
+            limit = resetPasswordIpPerHour;
+            windowMillis = HOUR_MILLIS;
+        } else if (uri.startsWith("/api/v1/auth/") || uri.equals("/api/v1/users/me/set-password")) {
             bucket = "auth:" + uri;
             limit = maxRequests;
         } else if (uri.startsWith("/api/v1/ai/")) {
@@ -65,12 +81,14 @@ public class RateLimitFilter extends OncePerRequestFilter {
             evictExpired();
             Window window = windows.computeIfAbsent(bucket + ":" + clientIp(request), k -> new Window());
 
-            if (!window.tryConsume(limit)) {
+            long retryAfterSeconds = window.tryConsume(limit, windowMillis);
+            if (retryAfterSeconds > 0) {
                 response.setStatus(429);
-                response.setHeader("Retry-After", "60");
+                response.setHeader("Retry-After", String.valueOf(retryAfterSeconds));
                 response.setContentType("application/json");
                 response.getWriter().write(
-                        "{\"error\":\"Too Many Requests\",\"message\":\"Rate limit exceeded, please try again later\"}");
+                        "{\"error\":\"Too Many Requests\",\"message\":\"Too many attempts. Try again in "
+                                + retryAfterSeconds + " seconds\",\"retryAfterSeconds\":" + retryAfterSeconds + "}");
                 return;
             }
         }
@@ -113,14 +131,17 @@ public class RateLimitFilter extends OncePerRequestFilter {
         private volatile long windowStart = Instant.now().toEpochMilli();
         private final AtomicInteger count = new AtomicInteger(0);
 
-        synchronized boolean tryConsume(int limit) {
+        synchronized long tryConsume(int limit, long windowMillis) {
             long now = Instant.now().toEpochMilli();
-            // Reset counter if one minute has passed
-            if (now - windowStart > WINDOW_MILLIS) {
+            if (now - windowStart > windowMillis) {
                 windowStart = now;
                 count.set(0);
             }
-            return count.incrementAndGet() <= limit;
+            if (count.incrementAndGet() <= limit) {
+                return 0L;
+            }
+            long remainingMs = windowMillis - (now - windowStart);
+            return Math.max(1L, (remainingMs + 999L) / 1000L);
         }
     }
 }

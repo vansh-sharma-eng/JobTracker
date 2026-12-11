@@ -109,7 +109,9 @@ Everything is read from environment variables, listed in `.env.example`.
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | no | Google sign-in and Gmail scan |
 | `GMAIL_REDIRECT_URI` | no | `https://<your-domain>/api/v1/integrations/gmail/callback` |
 | `AI_PROVIDER`, `AI_API_KEY`, `AI_MODEL` | no | `groq`, `gemini`, `anthropic` or `openai`. Without a key the AI tools fall back to simple keyword logic and say so |
-| `MAIL_ENABLED`, `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD`, `MAIL_FROM` | no | SMTP settings for the reminder digest |
+| `MAIL_ENABLED`, `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD`, `MAIL_FROM` | no | SMTP settings for the reminder digest (and fallback for password reset) |
+| `EMAIL_PROVIDER`, `EMAIL_API_KEY`, `EMAIL_FROM` | no | HTTPS email API (`resend` or `brevo`) for password reset codes on hosts that block SMTP |
+| `RATE_LIMIT_FORGOT_IP_PER_HOUR`, `RATE_LIMIT_FORGOT_EMAIL_PER_HOUR`, `RATE_LIMIT_RESET_IP_PER_HOUR` | no | Hourly limits for password reset requests (defaults: 5, 3, 10) |
 
 ### Google sign-in and Gmail scan
 
@@ -175,7 +177,7 @@ The backend tests run against in-memory H2, so no MySQL is needed. They cover au
 
 ## Known limitations
 
-- There is no password reset and no email verification.
+- There is no email verification at sign-up.
 - Rate limiting lives in memory, per instance. If you run several backend copies, add a limit in the proxy or move it to Redis, and set `SCHEDULING_ENABLED=false` on all but one copy so the scheduled jobs do not run twice.
 - Tokens are kept in `localStorage`, which is common for single-page apps but exposes them if a cross-site scripting bug is ever found. HttpOnly cookies would be safer.
 - Gmail classification is keyword matching on the subject and body, not a model, so it will miss some emails and occasionally match the wrong company.

@@ -4,6 +4,7 @@ import com.jobtracker.dto.request.ChangePasswordRequest;
 import com.jobtracker.dto.request.DeleteAccountRequest;
 import com.jobtracker.dto.request.SetPasswordRequest;
 import com.jobtracker.dto.request.UpdateProfileRequest;
+import com.jobtracker.dto.response.AuthResponse;
 import com.jobtracker.dto.response.UserResponse;
 import com.jobtracker.entity.Attachment;
 import com.jobtracker.entity.User;
@@ -37,6 +38,7 @@ public class UserService {
     private final FileStorageService fileStorageService;
     private final GmailService gmailService;
     private final GoogleTokenVerifier googleTokenVerifier;
+    private final AuthService authService;
 
     @Transactional(readOnly = true)
     public UserResponse getProfile(Long userId) {
@@ -52,7 +54,7 @@ public class UserService {
     }
 
     @Transactional
-    public void changePassword(Long userId, ChangePasswordRequest request) {
+    public AuthResponse changePassword(Long userId, ChangePasswordRequest request) {
         User user = findUser(userId);
         if (!user.isPasswordSet()) {
             throw new BadRequestException("No password is set yet. Use the set-password endpoint with Google verification.");
@@ -61,11 +63,15 @@ public class UserService {
                 || !passwordEncoder.matches(request.getCurrentPassword(), user.getPasswordHash())) {
             throw new BadRequestException("Current password is incorrect");
         }
+        if (passwordEncoder.matches(request.getNewPassword(), user.getPasswordHash())) {
+            throw new BadRequestException("New password must be different from your current password");
+        }
         PasswordPolicy.validate(request.getNewPassword(), user.getEmail(), user.getName());
         user.setPasswordHash(passwordEncoder.encode(request.getNewPassword()));
         user.setPasswordSet(true);
-        userRepository.save(user);
+        user = userRepository.save(user);
         refreshTokenRepository.revokeAllForUser(userId, LocalDateTime.now());
+        return authService.issueTokens(user);
     }
 
     @Transactional

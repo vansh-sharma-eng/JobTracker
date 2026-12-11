@@ -159,14 +159,22 @@ const Login = () => {
                 >
                   Password
                 </label>
-                <button
-                  type="button"
-                  onClick={() => setShowPassword((prev) => !prev)}
-                  aria-label={showPassword ? "Hide password" : "Show password"}
-                  className="text-[11px] text-[var(--text-3)] hover:text-[var(--text)] transition-colors cursor-pointer"
-                >
-                  {showPassword ? "Hide" : "Show"}
-                </button>
+                <div className="flex items-center gap-3">
+                  <Link
+                    to="/forgot-password"
+                    className="text-[11px] text-emerald-400 hover:underline"
+                  >
+                    Forgot password?
+                  </Link>
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword((prev) => !prev)}
+                    aria-label={showPassword ? "Hide password" : "Show password"}
+                    className="text-[11px] text-[var(--text-3)] hover:text-[var(--text)] transition-colors cursor-pointer"
+                  >
+                    {showPassword ? "Hide" : "Show"}
+                  </button>
+                </div>
               </div>
               <input
                 id="password"

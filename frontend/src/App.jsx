@@ -11,6 +11,8 @@ import PageSkeleton from "./components/PageSkeleton";
 const Welcome = lazy(() => import("./pages/Welcome"));
 const Login = lazy(() => import("./pages/Login"));
 const Register = lazy(() => import("./pages/Register"));
+const ForgotPassword = lazy(() => import("./pages/ForgotPassword"));
+const ResetPassword = lazy(() => import("./pages/ResetPassword"));
 const Dashboard = lazy(() => import("./pages/Dashboard"));
 const Kanban = lazy(() => import("./pages/Kanban"));
 const Analytics = lazy(() => import("./pages/Analytics"));
@@ -48,6 +50,8 @@ const App = () => {
           {/* Public authentication & legal routes */}
           <Route path="/login" element={<PublicOnlyRoute>{withSkeleton(<Login />, "auth")}</PublicOnlyRoute>} />
           <Route path="/register" element={<PublicOnlyRoute>{withSkeleton(<Register />, "auth")}</PublicOnlyRoute>} />
+          <Route path="/forgot-password" element={<PublicOnlyRoute>{withSkeleton(<ForgotPassword />, "auth")}</PublicOnlyRoute>} />
+          <Route path="/reset-password" element={<PublicOnlyRoute>{withSkeleton(<ResetPassword />, "auth")}</PublicOnlyRoute>} />
           <Route path="/privacy" element={withSkeleton(<Privacy />, "auth")} />
           <Route path="/terms" element={withSkeleton(<Terms />, "auth")} />
 

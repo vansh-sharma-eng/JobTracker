@@ -26,7 +26,7 @@ const ALLOWED_IMAGE_TYPES = new Set([
 ]);
 
 export default function Settings() {
-  const { user, updateUser, logout, clearLocalSession } = useAuth();
+  const { user, updateUser, applyAuthResponse, logout, clearLocalSession } = useAuth();
   const navigate = useNavigate();
   const fileInputRef = useRef(null);
 
@@ -184,7 +184,8 @@ export default function Settings() {
     }
     setSavingPassword(true);
     try {
-      await changePassword(currentPassword, newPassword);
+      const data = await changePassword(currentPassword, newPassword);
+      applyAuthResponse(data);
       setCurrentPassword("");
       setNewPassword("");
       setConfirmPassword("");
