@@ -2,21 +2,22 @@ package com.jobtracker.controller;
 
 import com.jobtracker.dto.request.ChangePasswordRequest;
 import com.jobtracker.dto.request.DeleteAccountRequest;
+import com.jobtracker.dto.request.SetPasswordRequest;
 import com.jobtracker.dto.request.UpdateProfileRequest;
+import com.jobtracker.dto.response.AuthResponse;
 import com.jobtracker.dto.response.UserResponse;
+import com.jobtracker.entity.UserAvatar;
 import com.jobtracker.security.CurrentUser;
 import com.jobtracker.service.UserService;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
-import org.springframework.core.io.Resource;
 import org.springframework.http.CacheControl;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
-
-import java.util.concurrent.TimeUnit;
 
 @RestController
 @RequestMapping("/api/v1/users")
@@ -37,8 +38,13 @@ public class UserController {
     }
 
     @PutMapping("/me/password")
-    public ResponseEntity<Void> changePassword(@Valid @RequestBody ChangePasswordRequest request) {
-        userService.changePassword(CurrentUser.id(), request);
+    public ResponseEntity<AuthResponse> changePassword(@Valid @RequestBody ChangePasswordRequest request) {
+        return ResponseEntity.ok(userService.changePassword(CurrentUser.id(), request));
+    }
+
+    @PostMapping("/me/set-password")
+    public ResponseEntity<Void> setPassword(@Valid @RequestBody SetPasswordRequest request) {
+        userService.setPassword(CurrentUser.id(), request);
         return ResponseEntity.noContent().build();
     }
 
@@ -48,36 +54,30 @@ public class UserController {
         return ResponseEntity.noContent().build();
     }
 
-    @PostMapping(value = "/me/profile-image", consumes = "multipart/form-data")
-    public ResponseEntity<UserResponse> uploadProfileImage(@RequestParam("file") MultipartFile file) {
-        return ResponseEntity.ok(userService.updateProfileImage(CurrentUser.id(), file));
+    @PostMapping(value = "/me/avatar", consumes = "multipart/form-data")
+    public ResponseEntity<UserResponse> uploadAvatar(@RequestParam("file") MultipartFile file) {
+        return ResponseEntity.ok(userService.uploadAvatar(CurrentUser.id(), file));
     }
 
-    @DeleteMapping("/me/profile-image")
-    public ResponseEntity<UserResponse> deleteProfileImage() {
-        return ResponseEntity.ok(userService.deleteProfileImage(CurrentUser.id()));
-    }
-
-    @GetMapping("/profile-images/{fileName}")
-    public ResponseEntity<Resource> getProfileImage(@PathVariable String fileName) {
-        Resource resource = userService.loadProfileImage(fileName);
+    @GetMapping("/me/avatar")
+    public ResponseEntity<byte[]> getAvatar(@RequestHeader(value = "If-None-Match", required = false) String ifNoneMatch) {
+        UserAvatar avatar = userService.getAvatar(CurrentUser.id());
+        String etag = "\"" + avatar.getUpdatedAt().toEpochMilli() + "\"";
+        if (ifNoneMatch != null && ifNoneMatch.trim().equals(etag)) {
+            return ResponseEntity.status(HttpStatus.NOT_MODIFIED)
+                    .cacheControl(CacheControl.noCache().cachePrivate())
+                    .eTag(etag)
+                    .build();
+        }
         return ResponseEntity.ok()
-                .cacheControl(CacheControl.maxAge(1, TimeUnit.DAYS).cachePublic())
-                .contentType(resolveImageMediaType(fileName))
-                .body(resource);
+                .cacheControl(CacheControl.noCache().cachePrivate())
+                .eTag(etag)
+                .contentType(MediaType.parseMediaType(avatar.getContentType()))
+                .body(avatar.getData());
     }
 
-    private MediaType resolveImageMediaType(String fileName) {
-        String lower = fileName.toLowerCase();
-        if (lower.endsWith(".png")) {
-            return MediaType.IMAGE_PNG;
-        }
-        if (lower.endsWith(".gif")) {
-            return MediaType.IMAGE_GIF;
-        }
-        if (lower.endsWith(".webp")) {
-            return MediaType.parseMediaType("image/webp");
-        }
-        return MediaType.IMAGE_JPEG;
+    @DeleteMapping("/me/avatar")
+    public ResponseEntity<UserResponse> deleteAvatar() {
+        return ResponseEntity.ok(userService.deleteAvatar(CurrentUser.id()));
     }
 }

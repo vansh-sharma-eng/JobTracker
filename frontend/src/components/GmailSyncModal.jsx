@@ -153,7 +153,7 @@ export default function GmailSyncModal({ onClose, onSyncSuccess }) {
           <button
             type="button"
             onClick={onClose}
-            className="btn btn-ghost btn-icon btn-sm text-[var(--text-2)] hover:text-white"
+            className="btn btn-ghost btn-icon btn-sm text-[var(--text-2)] hover:text-[var(--hover-text)]"
             aria-label="Close dialog"
           >
             <X size={18} />
@@ -192,7 +192,7 @@ export default function GmailSyncModal({ onClose, onSyncSuccess }) {
               type="button"
               className={`flex-1 !py-1.5 text-xs font-bold rounded-lg transition-all ${activeTab === "scan"
                   ? "bg-[var(--surface-3)] text-white shadow-sm border border-white/10"
-                  : "text-[var(--text-2)] hover:text-white"
+                  : "text-[var(--text-2)] hover:text-[var(--hover-text)]"
                 }`}
               onClick={() => setActiveTab("scan")}
             >
@@ -202,7 +202,7 @@ export default function GmailSyncModal({ onClose, onSyncSuccess }) {
               type="button"
               className={`flex-1 !py-1.5 text-xs font-bold rounded-lg transition-all ${activeTab === "simulate"
                   ? "bg-[var(--surface-3)] text-white shadow-sm border border-white/10"
-                  : "text-[var(--text-2)] hover:text-white"
+                  : "text-[var(--text-2)] hover:text-[var(--hover-text)]"
                 }`}
               onClick={() => setActiveTab("simulate")}
             >

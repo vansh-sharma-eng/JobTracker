@@ -33,9 +33,6 @@ public class FileStorageService {
     private static final Set<String> ALLOWED_EXTENSIONS = Set.of(
             ".pdf", ".doc", ".docx", ".txt", ".rtf", ".odt", ".png", ".jpg", ".jpeg");
 
-    private static final Set<String> ALLOWED_IMAGE_EXTENSIONS = Set.of(
-            ".png", ".jpg", ".jpeg", ".webp", ".gif");
-
     private Path root;
 
     @PostConstruct
@@ -63,24 +60,6 @@ public class FileStorageService {
         String storedName = UUID.randomUUID() + extension;
         String relativePath = jobId + "/" + storedName;
         saveFile(root.resolve(String.valueOf(jobId)), storedName, file, originalName);
-        return relativePath;
-    }
-
-    public String storeProfileImage(MultipartFile file) {
-        String originalName = sanitizeAndValidateBase(file, "avatar");
-        String contentType = file.getContentType();
-        if (contentType != null && !contentType.toLowerCase().startsWith("image/")) {
-            throw new FileStorageException("Only image files are allowed for profile picture");
-        }
-        String extension = extractExtension(originalName);
-        if (!ALLOWED_IMAGE_EXTENSIONS.contains(extension)) {
-            throw new FileStorageException("Image type not allowed. Allowed: png, jpg, jpeg, webp, gif");
-        }
-        verifyMagicBytes(file, extension);
-
-        String storedName = UUID.randomUUID() + extension;
-        String relativePath = "avatars/" + storedName;
-        saveFile(root.resolve("avatars"), storedName, file, originalName);
         return relativePath;
     }
 

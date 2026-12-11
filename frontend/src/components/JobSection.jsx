@@ -1,7 +1,6 @@
 import { 
   MapPin, 
   CalendarDays, 
-  Tag as TagIcon, 
   BellRing, 
   ExternalLink, 
   Paperclip, 
@@ -14,6 +13,7 @@ import {
 import { safeHttpUrl } from "../utils/safeUrl";
 import { getGoogleCalendarLink } from "../api/integrations";
 import toast from "react-hot-toast";
+import TagChip, { TagOverflowChip } from "./TagChip";
 
 const STATUS_OPTIONS = ["SAVED", "APPLIED", "INTERVIEW", "OFFER", "REJECTED"];
 const label = (s) => s.charAt(0) + s.slice(1).toLowerCase();
@@ -55,7 +55,7 @@ const StatusSelect = ({ job, onStatusChange }) => (
 const Company = ({ job }) => (
   <div className="flex items-center gap-3 min-w-0">
     <div 
-      className="h-9 w-9 rounded-lg flex items-center justify-center font-semibold text-xs shrink-0 text-[#e5e7eb] border border-white/[0.1] bg-white/[0.04]"
+      className="h-9 w-9 rounded-lg flex items-center justify-center font-semibold text-xs shrink-0 text-[var(--text)] border border-[var(--border)] bg-[var(--surface-2)]"
     >
       {job.companyName?.charAt(0).toUpperCase() || "J"}
     </div>
@@ -84,20 +84,14 @@ const Company = ({ job }) => (
 const Extras = ({ job }) => (
   <>
     {job.tags?.length > 0 && (
-      <div className="flex flex-wrap gap-1.5 mt-1.5">
-        {job.tags.map((t) => (
-          <span 
-            key={t.id} 
-            className="inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-md border" 
-            style={{ 
-              borderColor: `${t.color}35`, 
-              color: t.color,
-              background: `${t.color}12`
-            }}
-          >
-            <TagIcon size={9} />{t.name}
-          </span>
+      <div className="flex flex-wrap items-center gap-1.5 mt-1.5 min-w-0">
+        {job.tags.slice(0, 4).map((t) => (
+          <TagChip key={t.id} tag={t} showIcon />
         ))}
+        <TagOverflowChip
+          count={job.tags.length - 4}
+          names={job.tags.slice(4).map((t) => t.name)}
+        />
       </div>
     )}
     {isFollowUpDue(job.followUpDate) && job.status !== "REJECTED" && (
@@ -124,7 +118,7 @@ const Actions = ({ job, onEdit, onDelete }) => (
     )}
     <button 
       type="button"
-      className="btn btn-ghost btn-icon btn-sm text-[var(--text-2)] hover:text-white" 
+      className="btn btn-ghost btn-icon btn-sm text-[var(--text-2)] hover:text-[var(--hover-text)]" 
       onClick={() => onEdit(job)} 
       aria-label={`Edit ${job.companyName}`}
       title="Edit application"
@@ -199,7 +193,7 @@ const JobSection = ({ jobs = [], onEdit, onDelete, onStatusChange, loading, onAd
                   <StatusSelect job={job} onStatusChange={onStatusChange} />
                 </td>
                 <td>
-                  <span className="inline-flex items-center gap-1.5 text-xs font-semibold capitalize text-[var(--text-2)] px-2 py-0.5 rounded-md bg-white/[0.04] border border-[var(--border)]">
+                  <span className="inline-flex items-center gap-1.5 text-xs font-semibold capitalize text-[var(--text-2)] px-2 py-0.5 rounded-md bg-[var(--surface-2)] border border-[var(--border)]">
                     <span 
                       className={`h-1.5 w-1.5 rounded-full ${
                         job.locationType === "REMOTE" ? "bg-[#34d399]" :
@@ -214,7 +208,7 @@ const JobSection = ({ jobs = [], onEdit, onDelete, onStatusChange, loading, onAd
                     <CalendarDays size={13} className="text-[var(--text-3)]" />
                     <span>{job.appliedDate}</span>
                     {job.attachments?.length > 0 && (
-                      <span className="inline-flex items-center gap-0.5 font-mono-human text-[10px] font-medium px-1.5 py-0.5 rounded bg-white/[0.05] text-[#d1d5db] border border-white/10">
+                      <span className="inline-flex items-center gap-0.5 font-mono-human text-[10px] font-medium px-1.5 py-0.5 rounded bg-[var(--surface-2)] text-[var(--text-2)] border border-[var(--border)]">
                         <Paperclip size={10} /> {job.attachments.length}
                       </span>
                     )}
@@ -244,11 +238,11 @@ const JobSection = ({ jobs = [], onEdit, onDelete, onStatusChange, loading, onAd
             </div>
 
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[11px] text-[var(--text-2)]">
-              <span className="inline-flex items-center gap-1 capitalize px-2 py-0.5 rounded bg-white/[0.04]">
+              <span className="inline-flex items-center gap-1 capitalize px-2 py-0.5 rounded bg-[var(--surface-2)]">
                 <MapPin size={11} className="text-emerald-400" />
                 {job.locationType?.toLowerCase()}
               </span>
-              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-white/[0.04]">
+              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-[var(--surface-2)]">
                 <CalendarDays size={11} className="text-amber-400" />
                 {job.appliedDate}
               </span>

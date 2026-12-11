@@ -77,10 +77,23 @@ app:
   mail:
     enabled: ${MAIL_ENABLED:false}
     from: ${MAIL_FROM:no-reply@jobtracker.local}
+  email:
+    provider: ${EMAIL_PROVIDER:resend}
+    api-key: ${EMAIL_API_KEY:}
+    from: ${EMAIL_FROM:${MAIL_FROM:no-reply@jobtracker.local}}
   rate-limit:
     trust-proxy: ${TRUST_PROXY:false}
+    trusted-proxy-count: ${TRUSTED_PROXY_COUNT:1}
     max-requests: ${RATE_LIMIT_AUTH_PER_MIN:30}
     ai-max-requests: ${RATE_LIMIT_AI_PER_MIN:10}
+    forgot-password-ip-per-hour: ${RATE_LIMIT_FORGOT_IP_PER_HOUR:5}
+    forgot-password-email-per-hour: ${RATE_LIMIT_FORGOT_EMAIL_PER_HOUR:3}
+    reset-password-ip-per-hour: ${RATE_LIMIT_RESET_IP_PER_HOUR:10}
+    login-max-attempts: ${LOGIN_MAX_ATTEMPTS:5}
+    login-ip-max-failures: ${LOGIN_IP_MAX_FAILURES:20}
+    login-ip-lock-seconds: ${LOGIN_IP_LOCK_SECONDS:300}
+    login-email-soft-threshold: ${LOGIN_EMAIL_SOFT_THRESHOLD:10}
+    login-soft-delay-ms: ${LOGIN_SOFT_DELAY_MS:500}
   scheduling:
     # Set false on all but one instance if you run several copies of the backend.
     enabled: ${SCHEDULING_ENABLED:true}

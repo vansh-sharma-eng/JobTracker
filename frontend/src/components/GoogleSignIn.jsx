@@ -18,7 +18,7 @@ function loadGsi() {
   });
 }
 
-export default function GoogleSignIn({ onToken, onError, text = "signin_with", variant = "default" }) {
+export default function GoogleSignIn({ onToken, onError, text = "signin_with", variant = "default", label: customLabel }) {
   const ref = useRef(null);
 
   const onTokenRef = useRef(onToken);
@@ -51,7 +51,7 @@ export default function GoogleSignIn({ onToken, onError, text = "signin_with", v
     };
   }, [text]);
 
-  const label = text === "signup_with" ? "Sign up with Google" : "Sign in with Google";
+  const label = customLabel || (text === "signup_with" ? "Sign up with Google" : "Sign in with Google");
 
   if (!GOOGLE_ENABLED) return null;
 

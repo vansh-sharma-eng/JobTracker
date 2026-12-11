@@ -44,7 +44,7 @@ const StatsSection = ({ Nocard, interview, Offer, successRate, loading }) => {
             <span className="text-xs sm:text-[13px] font-medium text-[var(--text-2)] truncate">
               {label}
             </span>
-            <div className={`p-1.5 rounded-lg bg-white/[0.03] border border-white/[0.07] ${iconColor} shrink-0`}>
+            <div className={`p-1.5 rounded-lg bg-[var(--surface-2)] border border-[var(--border)] ${iconColor} shrink-0`}>
               <Icon size={14} />
             </div>
           </div>

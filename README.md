@@ -9,7 +9,7 @@ JobTracker is a web app for keeping track of job applications. Applications live
 - Per-application notes, tags, file attachments and a status timeline
 - Follow-up reminders, with a daily email digest if SMTP is configured, and calendar links for interviews
 - CSV export of all applications
-- Sign in with email and password, or with Google
+- Sign in with email and password, or with Google (Google accounts can also set a password later in Settings after re-verifying with Google)
 - AI tools: resume match score, cover letter, interview questions, and a parser that turns a pasted job posting into a new application
 - Gmail scan (read-only) that detects interview, offer and rejection emails and updates the matching application
 - Chrome extension that saves a posting with one click
@@ -109,7 +109,11 @@ Everything is read from environment variables, listed in `.env.example`.
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | no | Google sign-in and Gmail scan |
 | `GMAIL_REDIRECT_URI` | no | `https://<your-domain>/api/v1/integrations/gmail/callback` |
 | `AI_PROVIDER`, `AI_API_KEY`, `AI_MODEL` | no | `groq`, `gemini`, `anthropic` or `openai`. Without a key the AI tools fall back to simple keyword logic and say so |
-| `MAIL_ENABLED`, `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD`, `MAIL_FROM` | no | SMTP settings for the reminder digest |
+| `MAIL_ENABLED`, `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD`, `MAIL_FROM` | no | SMTP settings for the reminder digest (and fallback for password reset) |
+| `EMAIL_PROVIDER`, `EMAIL_API_KEY`, `EMAIL_FROM` | no | HTTPS email API (`resend` or `brevo`) for password reset codes on hosts that block SMTP |
+| `RATE_LIMIT_FORGOT_IP_PER_HOUR`, `RATE_LIMIT_FORGOT_EMAIL_PER_HOUR`, `RATE_LIMIT_RESET_IP_PER_HOUR` | no | Hourly limits for password reset requests (defaults: 5, 3, 10) |
+| `TRUSTED_PROXY_COUNT` | no | Number of trusted proxy hops from the right of `X-Forwarded-For` when `TRUST_PROXY=true` (default `1`) |
+| `LOGIN_MAX_ATTEMPTS`, `LOGIN_IP_MAX_FAILURES`, `LOGIN_IP_LOCK_SECONDS`, `LOGIN_EMAIL_SOFT_THRESHOLD`, `LOGIN_SOFT_DELAY_MS` | no | Login throttling thresholds and soft-delay settings |
 
 ### Google sign-in and Gmail scan
 
@@ -167,7 +171,7 @@ The backend tests run against in-memory H2, so no MySQL is needed. They cover au
 - Passwords are hashed with BCrypt.
 - Access tokens last 15 minutes. Refresh tokens last 7 days, are stored only as hashes, and are replaced on every use. A refresh token that is used twice outside a short grace window ends all of that user's sessions.
 - Every query is filtered by the logged-in user, and tests check that one user cannot read another's data.
-- Login and AI endpoints are rate limited per IP: 30 and 10 requests per minute by default. When `TRUST_PROXY=true` (behind a single trusted proxy like Render), the filter reads the rightmost `X-Forwarded-For` IP appended by the proxy so clients cannot spoof their IP by prepending fake headers.
+- Login and AI endpoints are rate limited per IP: 30 and 10 requests per minute by default. Failed logins are tracked by `(email + IP)` with growing backoff (1 to 15 minutes) so an attacker on another IP cannot lock out your account. When `TRUST_PROXY=true` (behind Render/nginx), `TRUSTED_PROXY_COUNT` (default `1`) selects the entry that many hops from the right of `X-Forwarded-For` so clients cannot spoof their IP. (To verify the right hop count on Render, inspect `X-Forwarded-For` in an echo/debug endpoint or proxy log and count how many internal proxy IPs sit to the right of your real IP.)
 - Uploaded files and profile avatars are validated by extension allow-list, magic bytes, random UUID filenames, and size limit (`5 MB`), with path traversal checks.
 - Job links must start with `http://` or `https://`, so `javascript:` links are rejected.
 - Secrets are read from the environment. Nothing sensitive is committed to the repository.
@@ -175,7 +179,7 @@ The backend tests run against in-memory H2, so no MySQL is needed. They cover au
 
 ## Known limitations
 
-- There is no password reset and no email verification.
+- There is no email verification at sign-up.
 - Rate limiting lives in memory, per instance. If you run several backend copies, add a limit in the proxy or move it to Redis, and set `SCHEDULING_ENABLED=false` on all but one copy so the scheduled jobs do not run twice.
 - Tokens are kept in `localStorage`, which is common for single-page apps but exposes them if a cross-site scripting bug is ever found. HttpOnly cookies would be safer.
 - Gmail classification is keyword matching on the subject and body, not a model, so it will miss some emails and occasionally match the wrong company.

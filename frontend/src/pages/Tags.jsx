@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import toast from "react-hot-toast";
 import { Trash2, Plus, Check, Tag as TagIcon } from "lucide-react";
 import Header from "../components/Header";
+import TagChip from "../components/TagChip";
 import { fetchTags, createTag, updateTag, deleteTag } from "../api/tags";
 
 const PALETTE = ["#34d399", "#60a5fa", "#fbbf24", "#f87171", "#a78bfa", "#f472b6", "#9ca3af"];
@@ -155,23 +156,14 @@ export default function Tags() {
               tags.map((t) => (
                 <div
                   key={t.id}
-                  className="flex items-center justify-between gap-3 p-4 hover:bg-white/[0.02] transition-colors"
+                  className="flex items-center justify-between gap-3 p-4 hover:bg-[var(--hover-bg)] transition-colors"
                 >
                   <div className="flex items-center gap-3 min-w-0">
                     <span
                       className="h-3 w-3 rounded-full shrink-0 shadow-sm"
                       style={{ background: t.color, boxShadow: `0 0 10px ${t.color}60` }}
                     />
-                    <span
-                      className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold border"
-                      style={{
-                        borderColor: `${t.color}40`,
-                        color: t.color,
-                        background: `${t.color}15`
-                      }}
-                    >
-                      <TagIcon size={11} /> {t.name}
-                    </span>
+                    <TagChip tag={t} showIcon />
                   </div>
 
                   <div className="flex items-center gap-3">

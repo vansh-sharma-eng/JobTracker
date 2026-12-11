@@ -44,13 +44,13 @@ export const AuthProvider = ({ children }) => {
     localStorage.setItem("lastActivityAt", String(now));
   }, []);
 
-  const persistSession = (data) => {
+  const persistSession = useCallback((data) => {
     localStorage.setItem("accessToken", data.accessToken);
     localStorage.setItem("refreshToken", data.refreshToken);
     markActive();
     setShowIdleWarning(false);
     setUser(data.user);
-  };
+  }, [markActive]);
 
   const login = async (email, password) => {
     setLoading(true);
@@ -116,6 +116,12 @@ export const AuthProvider = ({ children }) => {
   const updateUser = (updatedUser) => {
     setUser((prev) => (prev ? { ...prev, ...updatedUser } : updatedUser));
   };
+
+  const applyAuthResponse = useCallback((data) => {
+    if (data?.accessToken && data?.refreshToken) {
+      persistSession(data);
+    }
+  }, [persistSession]);
 
   // 30-minute inactivity monitor with 2-minute confirmation prompt
   useEffect(() => {
@@ -197,6 +203,7 @@ export const AuthProvider = ({ children }) => {
         logout: () => logout(),
         clearLocalSession,
         updateUser,
+        applyAuthResponse,
         isAuthenticated: !!user,
       }}
     >

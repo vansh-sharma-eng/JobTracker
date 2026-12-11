@@ -34,20 +34,10 @@ class FileStorageServiceTest {
         assertTrue(pdfPath.startsWith("42/"));
         assertTrue(pdfPath.endsWith(".pdf"));
         assertFalse(pdfPath.contains("resume"));
-
-        MockMultipartFile png = new MockMultipartFile(
-                "file", "avatar.png", "image/png", new byte[]{(byte) 0x89, 'P', 'N', 'G', 0x0D, 0x0A, 0x1A, 0x0A});
-        String imgPath = service.storeProfileImage(png);
-        assertTrue(imgPath.startsWith("avatars/"));
-        assertTrue(imgPath.endsWith(".png"));
     }
 
     @Test
     void store_rejectsSpoofedMagicBytes_disallowedExt_oversize_andPathTraversal() {
-        MockMultipartFile fakePng = new MockMultipartFile(
-                "file", "evil.png", "image/png", "<script>alert(1)</script>".getBytes());
-        assertThrows(FileStorageException.class, () -> service.storeProfileImage(fakePng));
-
         MockMultipartFile fakePdf = new MockMultipartFile(
                 "file", "fake.pdf", "application/pdf", "MZ\u0000\u0000".getBytes());
         assertThrows(FileStorageException.class, () -> service.store(1L, fakePdf));

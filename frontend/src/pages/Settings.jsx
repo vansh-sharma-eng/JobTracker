@@ -3,19 +3,23 @@ import { Link, useNavigate } from "react-router-dom";
 import toast from "react-hot-toast";
 import { AlertTriangle, Camera, Download, Eye, EyeOff, Lock, LogOut, Save, Trash2, Upload, User as UserIcon } from "lucide-react";
 import Header from "../components/Header";
+import GoogleSignIn from "../components/GoogleSignIn";
 import { useAuth } from "../context/useAuth";
+import { useAvatarUrl } from "../hooks/useAvatarUrl";
 import {
   changePassword,
   deleteAccount,
-  deleteProfileImage,
+  deleteAvatar,
   getProfile,
+  setPassword,
   updateProfileName,
-  uploadProfileImage,
+  uploadAvatar,
 } from "../api/users";
 import { exportJson } from "../api/jobs";
 import { MIN_PASSWORD_LENGTH, validatePassword } from "../utils/passwordPolicy";
 
 const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
+const AVATAR_SIZE = 256;
 const ALLOWED_IMAGE_TYPES = new Set([
   "image/png",
   "image/jpeg",
@@ -23,8 +27,42 @@ const ALLOWED_IMAGE_TYPES = new Set([
   "image/gif",
 ]);
 
+function toSquareJpeg(file) {
+  return new Promise((resolve) => {
+    const img = new Image();
+    const url = URL.createObjectURL(file);
+    img.onload = () => {
+      URL.revokeObjectURL(url);
+      const size = Math.min(img.width, img.height);
+      const sx = (img.width - size) / 2;
+      const sy = (img.height - size) / 2;
+      const canvas = document.createElement("canvas");
+      canvas.width = AVATAR_SIZE;
+      canvas.height = AVATAR_SIZE;
+      const ctx = canvas.getContext("2d");
+      if (!ctx) {
+        resolve(file);
+        return;
+      }
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, AVATAR_SIZE, AVATAR_SIZE);
+      ctx.drawImage(img, sx, sy, size, size, 0, 0, AVATAR_SIZE, AVATAR_SIZE);
+      canvas.toBlob(
+        (blob) => resolve(blob || file),
+        "image/jpeg",
+        0.9
+      );
+    };
+    img.onerror = () => {
+      URL.revokeObjectURL(url);
+      resolve(file);
+    };
+    img.src = url;
+  });
+}
+
 export default function Settings() {
-  const { user, updateUser, logout, clearLocalSession } = useAuth();
+  const { user, updateUser, applyAuthResponse, logout, clearLocalSession } = useAuth();
   const navigate = useNavigate();
   const fileInputRef = useRef(null);
 
@@ -88,7 +126,8 @@ export default function Settings() {
         .toUpperCase()
     : "JT";
 
-  const avatarSrc = previewUrl || user?.profileImageUrl || null;
+  const storedAvatarUrl = useAvatarUrl(user?.hasAvatar, user?.avatarVersion);
+  const avatarSrc = previewUrl || storedAvatarUrl || null;
 
   const handleFileChange = (e) => {
     const file = e.target.files?.[0];
@@ -114,7 +153,8 @@ export default function Settings() {
     if (!selectedFile) return;
     setUploadingImage(true);
     try {
-      const updated = await uploadProfileImage(selectedFile);
+      const prepared = await toSquareJpeg(selectedFile);
+      const updated = await uploadAvatar(prepared);
       updateUser(updated);
       setSelectedFile(null);
       if (previewUrl) {
@@ -133,7 +173,7 @@ export default function Settings() {
   const handleRemoveImage = async () => {
     setRemovingImage(true);
     try {
-      const updated = await deleteProfileImage();
+      const updated = await deleteAvatar();
       updateUser(updated);
       setSelectedFile(null);
       if (previewUrl) {
@@ -182,15 +222,41 @@ export default function Settings() {
     }
     setSavingPassword(true);
     try {
-      await changePassword(hasPassword ? currentPassword : "", newPassword);
-      updateUser({ hasPassword: true });
+      const data = await changePassword(currentPassword, newPassword);
+      applyAuthResponse(data);
       setCurrentPassword("");
       setNewPassword("");
       setConfirmPassword("");
-      toast.success(hasPassword ? "Password updated successfully" : "Password set successfully");
+      toast.success("Password updated successfully");
     } catch (err) {
       const details = err?.response?.data?.details;
       toast.error(details?.[0] || err?.response?.data?.message || "Could not update password");
+    } finally {
+      setSavingPassword(false);
+    }
+  };
+
+  const handleSetPasswordWithGoogle = async (googleIdToken) => {
+    const pwError = validatePassword(newPassword, { email: user?.email, name: user?.name });
+    if (pwError) {
+      toast.error(pwError);
+      return;
+    }
+    if (newPassword !== confirmPassword) {
+      toast.error("New passwords do not match");
+      return;
+    }
+    setSavingPassword(true);
+    try {
+      await setPassword(newPassword, googleIdToken);
+      const profile = await getProfile();
+      updateUser(profile);
+      setNewPassword("");
+      setConfirmPassword("");
+      toast.success("Password set");
+    } catch (err) {
+      const details = err?.response?.data?.details;
+      toast.error(details?.[0] || err?.response?.data?.message || "Could not set password");
     } finally {
       setSavingPassword(false);
     }
@@ -310,7 +376,7 @@ export default function Settings() {
                 <button
                   type="button"
                   onClick={() => fileInputRef.current?.click()}
-                  className="btn btn-ghost btn-sm text-xs font-semibold border border-[var(--border-strong)] hover:text-white"
+                  className="btn btn-ghost btn-sm text-xs font-semibold border border-[var(--border-strong)] hover:text-[var(--hover-text)]"
                 >
                   <Upload size={14} /> Choose Image
                 </button>
@@ -326,11 +392,11 @@ export default function Settings() {
                   </button>
                 )}
 
-                {(user?.profileImageUrl || selectedFile) && (
+                {(user?.hasAvatar || selectedFile) && (
                   <button
                     type="button"
                     onClick={() => {
-                      if (selectedFile && !user?.profileImageUrl) {
+                      if (selectedFile && !user?.hasAvatar) {
                         setSelectedFile(null);
                         if (previewUrl) {
                           URL.revokeObjectURL(previewUrl);
@@ -414,7 +480,7 @@ export default function Settings() {
 
           {!hasPassword && (
             <p className="text-xs text-[var(--text-2)] mb-4">
-              You signed in with Google and don&apos;t have a password yet. Setting one lets you also log in with email and password.
+              You signed up with Google. Set a password to also log in with your email.
             </p>
           )}
 
@@ -437,7 +503,7 @@ export default function Settings() {
                 <button
                   type="button"
                   onClick={() => setShowCurrent((v) => !v)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-[var(--text-3)] hover:text-white cursor-pointer"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-[var(--text-3)] hover:text-[var(--hover-text)] cursor-pointer"
                   aria-label={showCurrent ? "Hide current password" : "Show current password"}
                 >
                   {showCurrent ? <EyeOff size={15} /> : <Eye size={15} />}
@@ -466,7 +532,7 @@ export default function Settings() {
                   <button
                     type="button"
                     onClick={() => setShowNew((v) => !v)}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-[var(--text-3)] hover:text-white cursor-pointer"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-[var(--text-3)] hover:text-[var(--hover-text)] cursor-pointer"
                     aria-label={showNew ? "Hide new password" : "Show new password"}
                   >
                     {showNew ? <EyeOff size={15} /> : <Eye size={15} />}
@@ -493,7 +559,7 @@ export default function Settings() {
                   <button
                     type="button"
                     onClick={() => setShowConfirm((v) => !v)}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-[var(--text-3)] hover:text-white cursor-pointer"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-[var(--text-3)] hover:text-[var(--hover-text)] cursor-pointer"
                     aria-label={showConfirm ? "Hide confirm password" : "Show confirm password"}
                   >
                     {showConfirm ? <EyeOff size={15} /> : <Eye size={15} />}
@@ -503,13 +569,23 @@ export default function Settings() {
             </div>
 
             <div className="flex justify-end pt-1">
-              <button
-                type="submit"
-                disabled={savingPassword}
-                className="btn btn-primary h-10 px-5 text-xs font-semibold"
-              >
-                <Lock size={14} /> {savingPassword ? "Saving..." : hasPassword ? "Update Password" : "Set Password"}
-              </button>
+              {hasPassword ? (
+                <button
+                  type="submit"
+                  disabled={savingPassword}
+                  className="btn btn-primary h-10 px-5 text-xs font-semibold"
+                >
+                  <Lock size={14} /> {savingPassword ? "Saving..." : "Update Password"}
+                </button>
+              ) : (
+                <div className="w-full sm:w-auto sm:min-w-64">
+                  <GoogleSignIn
+                    onToken={handleSetPasswordWithGoogle}
+                    onError={(msg) => toast.error(msg || "Could not load Google sign-in")}
+                    label={savingPassword ? "Saving..." : "Verify with Google and save"}
+                  />
+                </div>
+              )}
             </div>
           </form>
         </section>
@@ -564,7 +640,7 @@ export default function Settings() {
                 setDeletePassword("");
                 setShowDeleteModal(true);
               }}
-              className="btn btn-sm bg-red-500/15 text-red-400 border border-red-500/30 hover:bg-red-500 hover:text-white font-semibold text-xs shrink-0"
+              className="btn btn-sm bg-red-500/15 text-red-400 border border-red-500/30 hover:bg-red-500 hover:text-[var(--hover-text)] font-semibold text-xs shrink-0"
             >
               <Trash2 size={14} /> Delete my account
             </button>

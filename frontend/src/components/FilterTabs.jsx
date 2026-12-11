@@ -28,7 +28,7 @@ const FilterTabs = ({ counts = {}, activeStatus, onSelect }) => {
             className={`flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-all ${
               isSelected
                 ? "bg-[var(--surface-3)] text-white shadow-sm border border-white/15"
-                : "text-[var(--text-2)] hover:text-white hover:bg-white/[0.03]"
+                : "text-[var(--text-2)] hover:text-[var(--hover-text)] hover:bg-[var(--hover-bg)]"
             }`}
           >
             <span>{tab.label}</span>
@@ -36,7 +36,7 @@ const FilterTabs = ({ counts = {}, activeStatus, onSelect }) => {
               className={`font-mono-human text-[11px] font-medium px-1.5 py-0.5 rounded-full transition-colors tabular-nums ${
                 isSelected
                   ? "bg-emerald-500/20 text-emerald-300"
-                  : "bg-white/[0.06] text-[var(--text-3)]"
+                  : "bg-[var(--active-bg)] text-[var(--text-3)]"
               }`}
             >
               {countFor(tab.key)}
