@@ -108,22 +108,32 @@ public class AuthService {
     }
 
     @Transactional
-    public AuthResponse login(LoginRequest request) {
+    public AuthResponse login(LoginRequest request, String clientIp) {
         String email = request.getEmail().toLowerCase().trim();
 
-        if (loginAttemptService.isLocked(email)) {
-            throw new BadCredentialsException("Invalid email or password");
+        long retryAfter = loginAttemptService.checkLockSeconds(email, clientIp);
+        if (retryAfter > 0) {
+            throw new RateLimitException("Too many attempts. Try again in " + retryAfter + " seconds", retryAfter);
+        }
+
+        long softDelayMs = loginAttemptService.getSoftDelayMs(email);
+        if (softDelayMs > 0) {
+            try {
+                Thread.sleep(softDelayMs);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            }
         }
 
         try {
             authenticationManager.authenticate(
                     new UsernamePasswordAuthenticationToken(email, request.getPassword()));
         } catch (BadCredentialsException e) {
-            loginAttemptService.recordFailure(email);
+            loginAttemptService.recordFailure(email, clientIp);
             throw e;
         }
 
-        loginAttemptService.reset(email);
+        loginAttemptService.reset(email, clientIp);
 
         User user = userRepository.findByEmail(email)
                 .orElseThrow(() -> new ResourceNotFoundException("User not found"));

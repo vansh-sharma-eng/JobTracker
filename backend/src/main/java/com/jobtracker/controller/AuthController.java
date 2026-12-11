@@ -1,5 +1,6 @@
 package com.jobtracker.controller;
 
+import com.jobtracker.config.RateLimitFilter;
 import com.jobtracker.dto.request.ForgotPasswordRequest;
 import com.jobtracker.dto.request.LoginRequest;
 import com.jobtracker.dto.request.RefreshTokenRequest;
@@ -9,6 +10,7 @@ import com.jobtracker.dto.response.AuthResponse;
 import com.jobtracker.security.CurrentUser;
 import com.jobtracker.service.AuthService;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -22,6 +24,7 @@ import org.springframework.web.bind.annotation.*;
 public class AuthController {
 
     private final AuthService authService;
+    private final RateLimitFilter rateLimitFilter;
 
     @PostMapping("/register")
     public ResponseEntity<AuthResponse> register(@Valid @RequestBody RegisterRequest request) {
@@ -29,8 +32,8 @@ public class AuthController {
     }
 
     @PostMapping("/login")
-    public ResponseEntity<AuthResponse> login(@Valid @RequestBody LoginRequest request) {
-        return ResponseEntity.ok(authService.login(request));
+    public ResponseEntity<AuthResponse> login(@Valid @RequestBody LoginRequest request, HttpServletRequest httpRequest) {
+        return ResponseEntity.ok(authService.login(request, rateLimitFilter.resolveClientIp(httpRequest)));
     }
 
     @PostMapping("/google")

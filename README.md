@@ -112,6 +112,8 @@ Everything is read from environment variables, listed in `.env.example`.
 | `MAIL_ENABLED`, `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD`, `MAIL_FROM` | no | SMTP settings for the reminder digest (and fallback for password reset) |
 | `EMAIL_PROVIDER`, `EMAIL_API_KEY`, `EMAIL_FROM` | no | HTTPS email API (`resend` or `brevo`) for password reset codes on hosts that block SMTP |
 | `RATE_LIMIT_FORGOT_IP_PER_HOUR`, `RATE_LIMIT_FORGOT_EMAIL_PER_HOUR`, `RATE_LIMIT_RESET_IP_PER_HOUR` | no | Hourly limits for password reset requests (defaults: 5, 3, 10) |
+| `TRUSTED_PROXY_COUNT` | no | Number of trusted proxy hops from the right of `X-Forwarded-For` when `TRUST_PROXY=true` (default `1`) |
+| `LOGIN_MAX_ATTEMPTS`, `LOGIN_IP_MAX_FAILURES`, `LOGIN_IP_LOCK_SECONDS`, `LOGIN_EMAIL_SOFT_THRESHOLD`, `LOGIN_SOFT_DELAY_MS` | no | Login throttling thresholds and soft-delay settings |
 
 ### Google sign-in and Gmail scan
 
@@ -169,7 +171,7 @@ The backend tests run against in-memory H2, so no MySQL is needed. They cover au
 - Passwords are hashed with BCrypt.
 - Access tokens last 15 minutes. Refresh tokens last 7 days, are stored only as hashes, and are replaced on every use. A refresh token that is used twice outside a short grace window ends all of that user's sessions.
 - Every query is filtered by the logged-in user, and tests check that one user cannot read another's data.
-- Login and AI endpoints are rate limited per IP: 30 and 10 requests per minute by default. When `TRUST_PROXY=true` (behind a single trusted proxy like Render), the filter reads the rightmost `X-Forwarded-For` IP appended by the proxy so clients cannot spoof their IP by prepending fake headers.
+- Login and AI endpoints are rate limited per IP: 30 and 10 requests per minute by default. Failed logins are tracked by `(email + IP)` with growing backoff (1 to 15 minutes) so an attacker on another IP cannot lock out your account. When `TRUST_PROXY=true` (behind Render/nginx), `TRUSTED_PROXY_COUNT` (default `1`) selects the entry that many hops from the right of `X-Forwarded-For` so clients cannot spoof their IP. (To verify the right hop count on Render, inspect `X-Forwarded-For` in an echo/debug endpoint or proxy log and count how many internal proxy IPs sit to the right of your real IP.)
 - Uploaded files and profile avatars are validated by extension allow-list, magic bytes, random UUID filenames, and size limit (`5 MB`), with path traversal checks.
 - Job links must start with `http://` or `https://`, so `javascript:` links are rejected.
 - Secrets are read from the environment. Nothing sensitive is committed to the repository.

@@ -40,6 +40,9 @@ public class RateLimitFilter extends OncePerRequestFilter {
     @org.springframework.beans.factory.annotation.Value("${app.rate-limit.trust-proxy:false}")
     private boolean trustProxy = false;
 
+    @org.springframework.beans.factory.annotation.Value("${app.rate-limit.trusted-proxy-count:1}")
+    private int trustedProxyCount = 1;
+
     private static final long WINDOW_MILLIS = 60_000L; // 1 minute window
     private static final long HOUR_MILLIS = 3_600_000L; // 1 hour window
 
@@ -108,15 +111,24 @@ public class RateLimitFilter extends OncePerRequestFilter {
      * the rightmost X-Forwarded-For entry is the IP appended by the proxy—reading index 0 would
      * let a client spoof arbitrary IPs by sending a fake X-Forwarded-For header.
      */
+    public String resolveClientIp(HttpServletRequest request) {
+        return clientIp(request);
+    }
+
     private String clientIp(HttpServletRequest request) {
         String forwarded = request.getHeader("X-Forwarded-For");
         if (trustProxy && forwarded != null && !forwarded.isBlank()) {
-            String[] parts = forwarded.split(",");
-            for (int i = parts.length - 1; i >= 0; i--) {
-                String candidate = parts[i].trim();
+            java.util.List<String> valid = new java.util.ArrayList<>();
+            for (String part : forwarded.split(",")) {
+                String candidate = part.trim();
                 if (!candidate.isEmpty() && isValidIpLiteral(candidate)) {
-                    return candidate;
+                    valid.add(candidate);
                 }
+            }
+            if (!valid.isEmpty()) {
+                int hops = Math.max(1, trustedProxyCount);
+                int idx = Math.max(0, valid.size() - hops);
+                return valid.get(idx);
             }
         }
         return request.getRemoteAddr();

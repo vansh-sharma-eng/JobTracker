@@ -3,6 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import toast from "react-hot-toast";
 import { Moon, Sun } from "lucide-react";
 import { useTheme } from "../context/useTheme";
+import { useRetryCountdown } from "../hooks/useRetryCountdown";
 import { forgotPassword } from "../api/auth";
 import BrandLogo from "../components/BrandLogo";
 
@@ -12,6 +13,7 @@ export default function ForgotPassword() {
   const [email, setEmail] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const { retrySeconds, handleRateLimitError } = useRetryCountdown();
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -22,7 +24,9 @@ export default function ForgotPassword() {
       toast.success(res?.message || "If an account exists, we sent a code");
       navigate("/reset-password", { state: { email: email.trim() } });
     } catch (err) {
-      setError(err?.response?.data?.message || "Could not send reset code");
+      if (!handleRateLimitError(err)) {
+        setError(err?.response?.data?.message || "Could not send reset code");
+      }
     } finally {
       setLoading(false);
     }
@@ -60,12 +64,14 @@ export default function ForgotPassword() {
             </p>
           </div>
 
-          {error && (
+          {(retrySeconds > 0 || error) && (
             <div
               className="mb-3 rounded-lg border border-red-500/30 bg-red-500/10 px-3 py-2 text-xs font-medium text-red-400"
               role="alert"
             >
-              {error}
+              {retrySeconds > 0
+                ? `Too many attempts. Try again in ${retrySeconds} seconds`
+                : error}
             </div>
           )}
 
@@ -91,10 +97,14 @@ export default function ForgotPassword() {
 
             <button
               type="submit"
-              disabled={loading}
+              disabled={loading || retrySeconds > 0}
               className="btn btn-primary w-full h-9.5 text-sm font-semibold mt-1 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
             >
-              {loading ? "Sending code..." : "Send reset code"}
+              {loading
+                ? "Sending code..."
+                : retrySeconds > 0
+                  ? `Try again in ${retrySeconds}s`
+                  : "Send reset code"}
             </button>
           </form>
 

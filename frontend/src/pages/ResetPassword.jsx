@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import toast from "react-hot-toast";
 import { Moon, Sun } from "lucide-react";
 import { useTheme } from "../context/useTheme";
+import { useRetryCountdown } from "../hooks/useRetryCountdown";
 import { forgotPassword, resetPassword } from "../api/auth";
 import { MIN_PASSWORD_LENGTH, validatePassword } from "../utils/passwordPolicy";
 import BrandLogo from "../components/BrandLogo";
@@ -20,6 +21,7 @@ export default function ResetPassword() {
   const [resending, setResending] = useState(false);
   const [resendCooldown, setResendCooldown] = useState(location.state?.email ? 30 : 0);
   const [error, setError] = useState("");
+  const { retrySeconds, handleRateLimitError } = useRetryCountdown();
 
   useEffect(() => {
     if (resendCooldown <= 0) return undefined;
@@ -43,8 +45,10 @@ export default function ResetPassword() {
       toast.success("Password reset. Please sign in.");
       navigate("/login", { replace: true });
     } catch (err) {
-      const details = err?.response?.data?.details;
-      setError(details?.[0] || err?.response?.data?.message || "Invalid or expired reset code");
+      if (!handleRateLimitError(err)) {
+        const details = err?.response?.data?.details;
+        setError(details?.[0] || err?.response?.data?.message || "Invalid or expired reset code");
+      }
     } finally {
       setLoading(false);
     }
@@ -97,12 +101,14 @@ export default function ResetPassword() {
             </p>
           </div>
 
-          {error && (
+          {(retrySeconds > 0 || error) && (
             <div
               className="mb-3 rounded-lg border border-red-500/30 bg-red-500/10 px-3 py-2 text-xs font-medium text-red-400"
               role="alert"
             >
-              {error}
+              {retrySeconds > 0
+                ? `Too many attempts. Try again in ${retrySeconds} seconds`
+                : error}
             </div>
           )}
 
@@ -193,10 +199,14 @@ export default function ResetPassword() {
 
             <button
               type="submit"
-              disabled={loading}
+              disabled={loading || retrySeconds > 0}
               className="btn btn-primary w-full h-9.5 text-sm font-semibold mt-1 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
             >
-              {loading ? "Resetting..." : "Reset password"}
+              {loading
+                ? "Resetting..."
+                : retrySeconds > 0
+                  ? `Try again in ${retrySeconds}s`
+                  : "Reset password"}
             </button>
           </form>
 

@@ -99,7 +99,7 @@ class AuthSecurityAndGoogleTest {
                     .andExpect(jsonPath("$.message").value("Invalid email or password"));
         }
 
-        // Even with the right password, the 6th attempt is locked for 15 minutes
+        // Even with the right password, the 6th attempt from the same IP is locked with 429
         LoginRequest valid = new LoginRequest();
         valid.setEmail(email);
         valid.setPassword("ValidPassword123");
@@ -107,8 +107,9 @@ class AuthSecurityAndGoogleTest {
         mockMvc.perform(post("/api/v1/auth/login")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(valid)))
-                .andExpect(status().isUnauthorized())
-                .andExpect(jsonPath("$.message").value("Invalid email or password"));
+                .andExpect(status().isTooManyRequests())
+                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.header().exists("Retry-After"))
+                .andExpect(jsonPath("$.retryAfterSeconds").isNumber());
     }
 
     @Test

@@ -4,6 +4,7 @@ import toast from "react-hot-toast";
 import { Moon, Sun } from "lucide-react";
 import { useAuth } from "../context/useAuth";
 import { useTheme } from "../context/useTheme";
+import { useRetryCountdown } from "../hooks/useRetryCountdown";
 import GoogleSignIn from "../components/GoogleSignIn";
 import BrandLogo from "../components/BrandLogo";
 import { GOOGLE_ENABLED } from "../components/googleConfig";
@@ -19,6 +20,7 @@ const Login = () => {
   const [slowWait, setSlowWait] = useState(false);
   const [pendingGoogleToken, setPendingGoogleToken] = useState(null);
   const [privacyAccepted, setPrivacyAccepted] = useState(false);
+  const { retrySeconds, handleRateLimitError } = useRetryCountdown();
 
   useEffect(() => {
     if (!loading) {
@@ -42,7 +44,9 @@ const Login = () => {
       toast.success("Welcome back");
       navigate("/");
     } catch (err) {
-      setError(err?.response?.data?.message || "Invalid email or password");
+      if (!handleRateLimitError(err)) {
+        setError(err?.response?.data?.message || "Invalid email or password");
+      }
     }
   };
 
@@ -121,12 +125,14 @@ const Login = () => {
             </p>
           </div>
 
-          {error && (
+          {(retrySeconds > 0 || error) && (
             <div
               className="mb-3 rounded-lg border border-red-500/30 bg-red-500/10 px-3 py-2 text-xs font-medium text-red-400"
               role="alert"
             >
-              {error}
+              {retrySeconds > 0
+                ? `Too many attempts. Try again in ${retrySeconds} seconds`
+                : error}
             </div>
           )}
 
@@ -191,10 +197,14 @@ const Login = () => {
 
             <button
               type="submit"
-              disabled={loading}
+              disabled={loading || retrySeconds > 0}
               className="btn btn-primary w-full h-9.5 text-sm font-semibold mt-1 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
             >
-              {loading ? "Signing in..." : "Sign in"}
+              {loading
+                ? "Signing in..."
+                : retrySeconds > 0
+                  ? `Try again in ${retrySeconds}s`
+                  : "Sign in"}
             </button>
             {loading && slowWait && (
               <p className="text-[11px] text-center text-[var(--text-3)]">
