@@ -15,6 +15,7 @@ import {
   AlertTriangle
 } from "lucide-react";
 import Header from "../components/Header";
+import TagChip, { TagOverflowChip } from "../components/TagChip";
 import { fetchJobs, updateJobStatus } from "../api/jobs";
 import { getGoogleCalendarLink } from "../api/integrations";
 import { useReminders } from "../context/useReminders";
@@ -401,17 +402,19 @@ export default function Kanban() {
                                   ₹ {job.salary}
                                 </span>
                               )}
-
-                              {job.tags?.slice(0, 2).map((t) => (
-                                <span
-                                  key={t.id}
-                                  className="text-[11px] font-medium px-1.5 py-0.5 rounded border"
-                                  style={{ borderColor: `${t.color}35`, color: t.color }}
-                                >
-                                  {t.name}
-                                </span>
-                              ))}
                             </div>
+
+                            {job.tags?.length > 0 && (
+                              <div className="flex flex-wrap items-center gap-1.5 min-w-0">
+                                {job.tags.slice(0, 3).map((t) => (
+                                  <TagChip key={t.id} tag={t} />
+                                ))}
+                                <TagOverflowChip
+                                  count={job.tags.length - 3}
+                                  names={job.tags.slice(3).map((t) => t.name)}
+                                />
+                              </div>
+                            )}
 
                             <div className="flex items-center justify-between pt-2 border-t border-white/[0.04] text-[11px] text-[var(--text-3)]">
                               <span className="inline-flex items-center gap-1">

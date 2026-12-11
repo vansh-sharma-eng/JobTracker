@@ -1,7 +1,6 @@
 import { 
   MapPin, 
   CalendarDays, 
-  Tag as TagIcon, 
   BellRing, 
   ExternalLink, 
   Paperclip, 
@@ -14,6 +13,7 @@ import {
 import { safeHttpUrl } from "../utils/safeUrl";
 import { getGoogleCalendarLink } from "../api/integrations";
 import toast from "react-hot-toast";
+import TagChip, { TagOverflowChip } from "./TagChip";
 
 const STATUS_OPTIONS = ["SAVED", "APPLIED", "INTERVIEW", "OFFER", "REJECTED"];
 const label = (s) => s.charAt(0) + s.slice(1).toLowerCase();
@@ -84,20 +84,14 @@ const Company = ({ job }) => (
 const Extras = ({ job }) => (
   <>
     {job.tags?.length > 0 && (
-      <div className="flex flex-wrap gap-1.5 mt-1.5">
-        {job.tags.map((t) => (
-          <span 
-            key={t.id} 
-            className="inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-md border" 
-            style={{ 
-              borderColor: `${t.color}35`, 
-              color: t.color,
-              background: `${t.color}12`
-            }}
-          >
-            <TagIcon size={9} />{t.name}
-          </span>
+      <div className="flex flex-wrap items-center gap-1.5 mt-1.5 min-w-0">
+        {job.tags.slice(0, 4).map((t) => (
+          <TagChip key={t.id} tag={t} showIcon />
         ))}
+        <TagOverflowChip
+          count={job.tags.length - 4}
+          names={job.tags.slice(4).map((t) => t.name)}
+        />
       </div>
     )}
     {isFollowUpDue(job.followUpDate) && job.status !== "REJECTED" && (
