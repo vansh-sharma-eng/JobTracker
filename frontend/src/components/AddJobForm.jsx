@@ -247,7 +247,7 @@ export default function AddJobModal({ onClose, onSave, job }) {
           <button 
             type="button" 
             onClick={onClose} 
-            className="btn btn-ghost btn-icon btn-sm text-[var(--text-2)] hover:text-white" 
+            className="btn btn-ghost btn-icon btn-sm text-[var(--text-2)] hover:text-[var(--hover-text)]" 
             aria-label="Close dialog"
           >
             <X size={18} />

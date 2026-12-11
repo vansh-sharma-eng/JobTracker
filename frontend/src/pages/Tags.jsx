@@ -156,7 +156,7 @@ export default function Tags() {
               tags.map((t) => (
                 <div
                   key={t.id}
-                  className="flex items-center justify-between gap-3 p-4 hover:bg-white/[0.02] transition-colors"
+                  className="flex items-center justify-between gap-3 p-4 hover:bg-[var(--hover-bg)] transition-colors"
                 >
                   <div className="flex items-center gap-3 min-w-0">
                     <span

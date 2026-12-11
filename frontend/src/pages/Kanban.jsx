@@ -371,8 +371,8 @@ export default function Kanban() {
                                   aria-expanded={openMenu?.jobId === job.id}
                                   className={`p-1 rounded transition-colors ${
                                     openMenu?.jobId === job.id
-                                      ? "text-emerald-300 bg-white/[0.08]"
-                                      : "text-[var(--text-3)] hover:text-emerald-300 hover:bg-white/[0.04]"
+                                      ? "text-emerald-300 bg-[var(--active-bg)]"
+                                      : "text-[var(--text-3)] hover:text-emerald-300 hover:bg-[var(--surface-2)]"
                                   }`}
                                   title="Move stage"
                                 >
@@ -380,7 +380,7 @@ export default function Kanban() {
                                 </button>
 
                                 <div
-                                  className="p-1 text-[var(--text-3)] hover:text-white rounded"
+                                  className="p-1 text-[var(--text-3)] hover:text-[var(--hover-text)] rounded"
                                   title="Drag card"
                                 >
                                   <GripVertical size={14} />
@@ -389,7 +389,7 @@ export default function Kanban() {
                             </div>
 
                             <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
-                              <span className="inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-md bg-white/[0.04] text-[var(--text-2)] border border-[var(--border)] capitalize">
+                              <span className="inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-md bg-[var(--surface-2)] text-[var(--text-2)] border border-[var(--border)] capitalize">
                                 <span
                                   className="h-1.5 w-1.5 rounded-full"
                                   style={{ background: dotColor }}
@@ -416,7 +416,7 @@ export default function Kanban() {
                               </div>
                             )}
 
-                            <div className="flex items-center justify-between pt-2 border-t border-white/[0.04] text-[11px] text-[var(--text-3)]">
+                            <div className="flex items-center justify-between pt-2 border-t border-[var(--border)] text-[11px] text-[var(--text-3)]">
                               <span className="inline-flex items-center gap-1">
                                 <Clock size={11} />
                                 <span>{job.appliedDate}</span>
@@ -470,8 +470,8 @@ export default function Kanban() {
                 }}
                 className={`w-full flex items-center gap-2 px-2 py-1.5 rounded-lg text-xs text-left transition-colors ${
                   isCurrent
-                    ? "bg-white/[0.06] text-white font-semibold cursor-default"
-                    : "text-[var(--text-2)] hover:text-white hover:bg-white/[0.05] cursor-pointer"
+                    ? "bg-[var(--active-bg)] text-white font-semibold cursor-default"
+                    : "text-[var(--text-2)] hover:text-[var(--hover-text)] hover:bg-[var(--hover-bg)] cursor-pointer"
                 }`}
               >
                 <ColIcon size={13} style={{ color: c.color }} />

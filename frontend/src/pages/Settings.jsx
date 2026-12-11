@@ -376,7 +376,7 @@ export default function Settings() {
                 <button
                   type="button"
                   onClick={() => fileInputRef.current?.click()}
-                  className="btn btn-ghost btn-sm text-xs font-semibold border border-[var(--border-strong)] hover:text-white"
+                  className="btn btn-ghost btn-sm text-xs font-semibold border border-[var(--border-strong)] hover:text-[var(--hover-text)]"
                 >
                   <Upload size={14} /> Choose Image
                 </button>
@@ -503,7 +503,7 @@ export default function Settings() {
                 <button
                   type="button"
                   onClick={() => setShowCurrent((v) => !v)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-[var(--text-3)] hover:text-white cursor-pointer"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-[var(--text-3)] hover:text-[var(--hover-text)] cursor-pointer"
                   aria-label={showCurrent ? "Hide current password" : "Show current password"}
                 >
                   {showCurrent ? <EyeOff size={15} /> : <Eye size={15} />}
@@ -532,7 +532,7 @@ export default function Settings() {
                   <button
                     type="button"
                     onClick={() => setShowNew((v) => !v)}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-[var(--text-3)] hover:text-white cursor-pointer"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-[var(--text-3)] hover:text-[var(--hover-text)] cursor-pointer"
                     aria-label={showNew ? "Hide new password" : "Show new password"}
                   >
                     {showNew ? <EyeOff size={15} /> : <Eye size={15} />}
@@ -559,7 +559,7 @@ export default function Settings() {
                   <button
                     type="button"
                     onClick={() => setShowConfirm((v) => !v)}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-[var(--text-3)] hover:text-white cursor-pointer"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-[var(--text-3)] hover:text-[var(--hover-text)] cursor-pointer"
                     aria-label={showConfirm ? "Hide confirm password" : "Show confirm password"}
                   >
                     {showConfirm ? <EyeOff size={15} /> : <Eye size={15} />}
@@ -640,7 +640,7 @@ export default function Settings() {
                 setDeletePassword("");
                 setShowDeleteModal(true);
               }}
-              className="btn btn-sm bg-red-500/15 text-red-400 border border-red-500/30 hover:bg-red-500 hover:text-white font-semibold text-xs shrink-0"
+              className="btn btn-sm bg-red-500/15 text-red-400 border border-red-500/30 hover:bg-red-500 hover:text-[var(--hover-text)] font-semibold text-xs shrink-0"
             >
               <Trash2 size={14} /> Delete my account
             </button>

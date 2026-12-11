@@ -267,9 +267,9 @@ const Analytics = () => {
             <div className="h-[260px] w-full pt-2">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={weeklyData}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" />
-                  <XAxis dataKey="week" stroke="#6b7280" tick={{ fontSize: 11 }} />
-                  <YAxis stroke="#6b7280" allowDecimals={false} />
+                  <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
+                  <XAxis dataKey="week" stroke="var(--text-3)" tick={{ fontSize: 11 }} />
+                  <YAxis stroke="var(--text-3)" allowDecimals={false} />
                   <Tooltip content={<CustomTooltip />} />
                   <Bar dataKey="count" name="Applications" fill="#34d399" radius={[4, 4, 0, 0]} />
                 </BarChart>
@@ -283,9 +283,9 @@ const Analytics = () => {
             <div className="h-[260px] w-full pt-2">
               <ResponsiveContainer width="100%" height="100%">
                 <LineChart data={dailyData}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" />
-                  <XAxis dataKey="date" stroke="#6b7280" tick={{ fontSize: 11 }} />
-                  <YAxis stroke="#6b7280" allowDecimals={false} />
+                  <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
+                  <XAxis dataKey="date" stroke="var(--text-3)" tick={{ fontSize: 11 }} />
+                  <YAxis stroke="var(--text-3)" allowDecimals={false} />
                   <Tooltip content={<CustomTooltip />} />
                   <Line type="monotone" dataKey="count" name="Daily Count" stroke="#60a5fa" strokeWidth={2} dot={false} />
                 </LineChart>
@@ -332,9 +332,9 @@ const Analytics = () => {
               ) : (
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart data={sourceData}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" />
-                    <XAxis dataKey="source" stroke="#6b7280" tick={{ fontSize: 11 }} />
-                    <YAxis stroke="#6b7280" allowDecimals={false} />
+                    <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
+                    <XAxis dataKey="source" stroke="var(--text-3)" tick={{ fontSize: 11 }} />
+                    <YAxis stroke="var(--text-3)" allowDecimals={false} />
                     <Tooltip content={<CustomTooltip />} />
                     <Bar dataKey="count" name="Applications" fill="#60a5fa" radius={[4, 4, 0, 0]} />
                   </BarChart>

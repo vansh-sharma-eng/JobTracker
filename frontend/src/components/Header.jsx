@@ -105,7 +105,7 @@ const Header = ({
           <button
             type="button"
             onClick={() => setShowGmailModal(true)}
-            className="btn btn-ghost btn-sm text-[var(--text-2)] hover:!text-white hover:!bg-white/[0.06] hover:!border-[var(--border-strong)] gap-1.5 transition-all"
+            className="btn btn-ghost btn-sm text-[var(--text-2)] hover:text-[var(--hover-text)] hover:!bg-[var(--hover-bg)] hover:!border-[var(--border-strong)] gap-1.5 transition-all"
             aria-label="Open Gmail Auto-Sync"
           >
             <Mail size={15} className="text-emerald-400 shrink-0" />
@@ -117,7 +117,7 @@ const Header = ({
             <button
               type="button"
               onClick={() => setShowRemindersDropdown((v) => !v)}
-              className="btn btn-ghost btn-icon btn-sm relative text-[var(--text-2)] hover:text-white"
+              className="btn btn-ghost btn-icon btn-sm relative text-[var(--text-2)] hover:text-[var(--hover-text)]"
               aria-label={`Follow-up reminders (${reminders.length})`}
             >
               <Bell
@@ -135,7 +135,7 @@ const Header = ({
             {/* Reminders Popover */}
             {showRemindersDropdown && (
               <div className="notif-drop-in absolute right-0 mt-2 w-72 sm:w-80 rounded-xl bg-[var(--surface-2)] border border-[var(--border-strong)] p-3 shadow-2xl z-50 text-xs overflow-hidden">
-                <div className="absolute top-0 left-4 right-4 h-px bg-white/[0.06]" />
+                <div className="absolute top-0 left-4 right-4 h-px bg-[var(--border)]" />
 
                 <div className="flex items-center justify-between pb-2 mb-2 border-b border-[var(--border)] font-semibold text-white">
                   <span className="flex items-center gap-1.5">
@@ -179,7 +179,7 @@ const Header = ({
                             <button
                               type="button"
                               onClick={() => dismissReminder(r.id)}
-                              className="p-0.5 rounded text-[var(--text-3)] hover:text-white hover:bg-white/10 transition-colors"
+                              className="p-0.5 rounded text-[var(--text-3)] hover:text-[var(--hover-text)] hover:bg-white/10 transition-colors"
                               title="Dismiss"
                             >
                               <X size={11} />
@@ -201,7 +201,7 @@ const Header = ({
           {onExport && (
             <button
               onClick={onExport}
-              className="btn btn-ghost btn-sm text-[var(--text-2)] hover:text-white"
+              className="btn btn-ghost btn-sm text-[var(--text-2)] hover:text-[var(--hover-text)]"
               aria-label="Export as CSV"
               title="Export all applications to CSV"
             >
@@ -249,7 +249,7 @@ const Header = ({
                     setShowMobileMenu(false);
                     navigate("/settings");
                   }}
-                  className="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-[var(--text-2)] hover:text-white hover:bg-white/[0.06] text-left cursor-pointer"
+                  className="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-[var(--text-2)] hover:text-[var(--hover-text)] hover:bg-[var(--hover-bg)] text-left cursor-pointer"
                 >
                   <SettingsIcon size={14} />
                   <span>Settings</span>
@@ -260,7 +260,7 @@ const Header = ({
                     toggleTheme();
                     setShowMobileMenu(false);
                   }}
-                  className="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-[var(--text-2)] hover:text-white hover:bg-white/[0.06] text-left cursor-pointer"
+                  className="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-[var(--text-2)] hover:text-[var(--hover-text)] hover:bg-[var(--hover-bg)] text-left cursor-pointer"
                 >
                   {theme === "dark" ? <Sun size={14} className="text-amber-400" /> : <Moon size={14} className="text-emerald-400" />}
                   <span>{theme === "dark" ? "Light mode" : "Dark mode"}</span>

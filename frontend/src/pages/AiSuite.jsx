@@ -35,12 +35,12 @@ export default function AiSuite() {
                 className={`flex items-center gap-2.5 p-3 rounded-lg text-left transition-all ${
                   isActive
                     ? "bg-[var(--surface-3)] text-white shadow-sm border border-emerald-500/35"
-                    : "text-[var(--text-2)] hover:text-white hover:bg-white/[0.02]"
+                    : "text-[var(--text-2)] hover:text-[var(--hover-text)] hover:bg-[var(--hover-bg)]"
                 }`}
               >
                 <div 
                   className={`p-2 rounded-lg shrink-0 ${
-                    isActive ? "bg-emerald-400 text-[#0b0d12]" : "bg-white/[0.04] text-[var(--text-3)]"
+                    isActive ? "bg-emerald-400 text-[#0b0d12]" : "bg-[var(--active-bg)] text-[var(--text-3)]"
                   }`}
                 >
                   <Icon size={16} />

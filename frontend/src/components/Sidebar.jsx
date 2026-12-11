@@ -49,7 +49,7 @@ const Sidebar = () => {
           <button
             type="button"
             onClick={() => goTo("/")}
-            className="h-10 w-10 rounded-xl flex items-center justify-center hover:bg-white/[0.04] transition-colors cursor-pointer"
+            className="h-10 w-10 rounded-xl flex items-center justify-center hover:bg-[var(--hover-bg)] transition-colors cursor-pointer"
             title="JobTracker"
           >
             <BrandLogo size={28} />
@@ -75,8 +75,8 @@ const Sidebar = () => {
                     aria-label={label}
                     className={`h-10 w-10 rounded-xl flex items-center justify-center transition-colors duration-150 cursor-pointer ${
                       isActive
-                        ? "text-white"
-                        : "text-[var(--text-3)] hover:text-white"
+                        ? "bg-[var(--accent-bg)] text-[var(--accent)]"
+                        : "text-[var(--text-3)] hover:text-[var(--hover-text)] hover:bg-[var(--hover-bg)]"
                     }`}
                   >
                     <Icon
@@ -102,7 +102,7 @@ const Sidebar = () => {
               type="button"
               onClick={toggleTheme}
               aria-label={theme === "dark" ? "Switch to light theme" : "Switch to dark theme"}
-              className="h-10 w-10 rounded-xl flex items-center justify-center text-[var(--text-3)] hover:text-amber-400 hover:bg-white/[0.04] transition-all duration-200 cursor-pointer"
+              className="h-10 w-10 rounded-xl flex items-center justify-center text-[var(--text-3)] hover:text-amber-500 hover:bg-[var(--hover-bg)] transition-all duration-200 cursor-pointer"
             >
               <span className="transition-transform duration-300 group-hover:rotate-12">
                 {theme === "dark" ? <Sun size={18} /> : <Moon size={18} />}
@@ -118,7 +118,7 @@ const Sidebar = () => {
               type="button"
               onClick={logout}
               aria-label="Log out"
-              className="h-10 w-10 rounded-xl flex items-center justify-center text-[var(--text-3)] hover:text-red-400 transition-colors cursor-pointer"
+              className="h-10 w-10 rounded-xl flex items-center justify-center text-[var(--text-3)] hover:text-red-400 hover:bg-[var(--hover-bg)] transition-colors cursor-pointer"
             >
               <LogOut size={19} />
             </button>
