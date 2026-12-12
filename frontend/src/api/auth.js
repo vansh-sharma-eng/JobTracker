@@ -11,9 +11,3 @@ export const googleLoginUser = (payload) =>
 
 export const logoutUser = (refreshToken) =>
   client.post("/auth/logout", refreshToken ? { refreshToken } : undefined).then((res) => res.data);
-
-export const forgotPassword = (email) =>
-  client.post("/auth/forgot-password", { email }).then((res) => res.data);
-
-export const resetPassword = (payload) =>
-  client.post("/auth/reset-password", payload).then((res) => res.data);

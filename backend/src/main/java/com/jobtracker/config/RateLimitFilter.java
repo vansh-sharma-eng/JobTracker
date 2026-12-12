@@ -31,12 +31,6 @@ public class RateLimitFilter extends OncePerRequestFilter {
     @org.springframework.beans.factory.annotation.Value("${app.rate-limit.api-max-requests:120}")
     private int apiMaxRequests = 120;
 
-    @org.springframework.beans.factory.annotation.Value("${app.rate-limit.forgot-password-ip-per-hour:5}")
-    private int forgotPasswordIpPerHour = 5;
-
-    @org.springframework.beans.factory.annotation.Value("${app.rate-limit.reset-password-ip-per-hour:10}")
-    private int resetPasswordIpPerHour = 10;
-
     @org.springframework.beans.factory.annotation.Value("${app.rate-limit.trust-proxy:false}")
     private boolean trustProxy = false;
 
@@ -44,7 +38,6 @@ public class RateLimitFilter extends OncePerRequestFilter {
     private int trustedProxyCount = 1;
 
     private static final long WINDOW_MILLIS = 60_000L; // 1 minute window
-    private static final long HOUR_MILLIS = 3_600_000L; // 1 hour window
 
     private final ConcurrentMap<String, Window> windows = new ConcurrentHashMap<>();
 
@@ -58,15 +51,7 @@ public class RateLimitFilter extends OncePerRequestFilter {
         int limit = 0;
         long windowMillis = WINDOW_MILLIS;
 
-        if (uri.equals("/api/v1/auth/forgot-password")) {
-            bucket = "auth:forgot-password";
-            limit = forgotPasswordIpPerHour;
-            windowMillis = HOUR_MILLIS;
-        } else if (uri.equals("/api/v1/auth/reset-password")) {
-            bucket = "auth:reset-password";
-            limit = resetPasswordIpPerHour;
-            windowMillis = HOUR_MILLIS;
-        } else if (uri.startsWith("/api/v1/auth/") || uri.equals("/api/v1/users/me/set-password")) {
+        if (uri.startsWith("/api/v1/auth/") || uri.equals("/api/v1/users/me/set-password")) {
             bucket = "auth:" + uri;
             limit = maxRequests;
         } else if (uri.startsWith("/api/v1/ai/")) {

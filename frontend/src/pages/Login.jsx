@@ -166,12 +166,6 @@ const Login = () => {
                   Password
                 </label>
                 <div className="flex items-center gap-3">
-                  <Link
-                    to="/forgot-password"
-                    className="text-[11px] text-emerald-400 hover:underline"
-                  >
-                    Forgot password?
-                  </Link>
                   <button
                     type="button"
                     onClick={() => setShowPassword((prev) => !prev)}
